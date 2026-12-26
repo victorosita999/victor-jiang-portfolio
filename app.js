@@ -266,8 +266,6 @@ function openProject(){
 function showBridge(){
  showDialog('RED Bridge　 /　小红书英语学习 PRD',redBridge.more);
 }
-$('#about').addEventListener('click',e=>{if(e.target.closest('[data-bridge]'))showBridge()});
-html.addEventListener('click',e=>{if(e.target.closest('[data-bridge]'))showBridge()});
 $('#prev').onclick=()=>select(selected-1);$('#next').onclick=()=>select(selected+1);
 $('#close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){modal.classList.remove('collectionModal');html.replaceChildren()}};
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
