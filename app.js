@@ -241,41 +241,19 @@ const player=mountVictor({button:$('#face'),canvas:$('#gaze'),poster:$('#portrai
 const signOff=mountVictor({button:$('#wave'),canvas:$('#farewell'),poster:$('#wave img'),stage:$('#contact'),reduce,ping});
 const toolkit=[['墨刀','从用户需求梳理到低保真原型，先在页面之间走一遍真实的操作路径。'],['秀米','用秀米和可画为推文编排图文，区分标题层级、阅读节奏和行动入口。'],['剪映','用剪映剪辑视频，配合可灵、即梦制作素材，完成从导读脚本到成片的工作。'],['Py / R','用 Python 和 R 处理数据，借助 Codex 等工具开发网站和小程序。']];
 toolkit.forEach(([k,info],i)=>{let el=document.createElement('button');el.textContent=k;el.onclick=()=>{all('#skills button').forEach(e=>e.classList.toggle('on',e===el));$('#skillText').textContent=info;ping(390+i*86);pop(el)};$('#skills').append(el)});$('#skills button').click();
-// Feature the PRD here, leaving the study's four physical collections intact.
-projects.unshift(redBridge);
-let selected=0;
-projects.forEach((p,i)=>{
- let index=document.createElement('button');index.textContent=p.key;index.onclick=()=>{select(i);$('#feature').scrollIntoView({block:'center',behavior:reduce?'instant':'smooth'});ping(400+i*40)};$('#index').append(index)
-});
 const modal=$('#modal'),html=$('#inside');
-function select(i){
- selected=(i+projects.length)%projects.length;const p=projects[selected];$('#count').textContent=String(selected+1).padStart(2,'0')+' / '+String(projects.length).padStart(2,'0');all('#index button').forEach((el,k)=>el.classList.toggle('on',k===selected));
- const cover=p.cover?'projects/'+p.cover+(p.cover.endsWith('jpg')?'':'.webp'):'renders/'+p.t+'.png';
- const img=p===redBridge?[21,24,27].map(i=>'<img class="bridgePhone" alt="" src="projects/bridge/fig'+i+'.webp">').join(''):p.type==='double'?'<img class="two" src="projects/care04.webp" alt="血糖录入"><img class="two" src="projects/care07.webp" alt="血压趋势">':'<img src="'+cover+'" class="'+(!p.cover?'isolated':p.type||'')+'" alt="'+p.name+'">';
- $('#feature').classList.toggle('bridgeFeature',p===redBridge);
- $('#feature').innerHTML='<button class="visual" style="--c:'+p.bg+'" aria-label="打开'+p.name+'">'+img+'</button><div class="featureCopy"><small>'+p.kind+'　 /　'+p.year+'</small><h3>'+p.name+(p.title?'<span>'+p.title+'</span>':'')+'</h3><p>'+p.text+'</p><button class="pill black">'+(p.action)+' <svg><use href="#diag"/></svg></button></div>';
- if(p===redBridge)$('#feature .featureCopy').insertAdjacentHTML('beforeend','<a class="readPrd" href="projects/bridge/index.html" target="_blank" rel="noopener">阅读完整 PRD ↗</a>');
- all('#feature button').forEach(el=>el.onclick=openProject);if(!reduce)$('#feature .visual img').animate([{opacity:.3},{opacity:1}],{duration:380})
-}
 function showDialog(tag,content){$('#modalTag').textContent=tag;html.innerHTML=content;modal.setAttribute('aria-label',tag);if(!modal.open)modal.showModal();modal.scrollTop=0;$('#close').focus({preventScroll:true})}
-function openProject(){
- const p=projects[selected];
- if(p===redBridge)return showBridge();
- showDialog(p.name,'');openCollection(p.t,html);
-}
 function showBridge(){
  showDialog('RED Bridge　 /　小红书英语学习 PRD',redBridge.more);
 }
-$('#prev').onclick=()=>select(selected-1);$('#next').onclick=()=>select(selected+1);
-$('#close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){modal.classList.remove('collectionModal');html.replaceChildren()}};
+$('#close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){html.replaceChildren()}};
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 $('#resume').onclick=()=>showDialog('VICTOR　 /　个人履历',resumeInfo+'<a class="pill black" download="姜云曦简历.pdf" href="resume.pdf?v=72">下载简历 ↓</a>');
 $('#wave').onclick=e=>{burst(e.currentTarget);ping(660);toast('击掌成功！期待与你合作。')};
 $('#copy').onclick=async e=>{const text=$('#email').textContent;let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{let input=document.createElement('textarea');input.value=text;input.style.cssText='position:fixed;top:0;opacity:0';document.body.append(input);input.select();try{ok=document.execCommand('copy')}catch{}input.remove()}
  if(ok){toast('邮箱已复制');burst($('#copy'));ping(710)}else{const range=document.createRange();range.selectNodeContents($('#email'));const s=getSelection();s.removeAllRanges();s.addRange(range);toast('邮箱已选中，请复制') }};
-let tw=0;$('#feature').addEventListener('touchstart',e=>tw=e.touches[0].clientX,{passive:true});$('#feature').addEventListener('touchend',e=>{const diff=tw-e.changedTouches[0].clientX;if(Math.abs(diff)>65)select(selected+Math.sign(diff))},{passive:true});
 new ResizeObserver(setHero).observe(hero);
-setHero();select(0);requestAnimationFrame(loop);
+setHero();requestAnimationFrame(loop);
 
 window.addEventListener('message',e=>{
  if(e.source!==document.getElementById('studyFrame').contentWindow)return;
@@ -285,7 +263,7 @@ window.addEventListener('message',e=>{
   return
  }
  if(e.data==='victor:show'||e.data==='victor:home'){
-  const id=e.data==='victor:show'?'show':'home';
+  const id=e.data==='victor:show'?'experience':'home';
   document.getElementById(id).scrollIntoView({behavior:reduce?'instant':'smooth'})
  }
 });

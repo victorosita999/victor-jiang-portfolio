@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Victor 姜云曦 · 个人作品集</title>
 <meta name="description" content="姜云曦的作品书房。传播学、数字产品与内容创作。">
-<link rel="icon" href="art/H4.webp"><link rel="preload" as="image" href="art/neutral63.webp?v=70"><link rel="stylesheet" href="style.css?v=74">
-<link rel="stylesheet" href="study-frame.css"><link rel="stylesheet" href="four.css"></head>
+<link rel="icon" href="art/H4.webp"><link rel="preload" as="image" href="art/neutral63.webp?v=70"><link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="study-frame.css?v=77"></head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -16,7 +16,7 @@
 <section id="home" aria-label="首页">
 <header>
 <a class="brand" href="#home"><svg><use href="#smile"/></svg>Victor<span>.</span></a>
-<nav><a href="#home" class="active">首页</a><a href="#about">关于我</a><a href="#works">作品目录</a><a href="#show">项目展示</a></nav>
+<nav><a href="#home" class="active">首页</a><a href="#about">关于我</a><a href="#works">作品书房</a><a href="#experience">项目经历</a></nav>
 <div class="topbtn"><button id="sound" type="button" title="开启互动音效" aria-label="开启互动音效" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
 <a class="pill black" href="#contact">联系我 <svg><use href="#diag"/></svg></a><button type="button" id="menu" aria-label="打开导航" aria-expanded="false"><span></span><span></span></button></div>
 </header>
@@ -29,7 +29,7 @@
 </div>
 </section>
 <section id="about" class="pad">
-<div class="wrap"><div class="sectionTag">01 A　/　ABOUT ME</div>
+<div class="wrap"><div class="sectionTag">01　/　ABOUT ME</div>
 <div class="bio"><div><h2 class="heading">关于我<span>.</span></h2><p class="lead">我是姜云曦，也可以叫我 Victor。<br>我在武汉大学读传播学。</p>
 <p class="bodytext">在新闻与传播学院当了一年多班长，我发现，有些问题在班会上听不到，散会后和同学单独聊聊才知道。我负责组织班会，也常把大家的疑问带给老师，再把答复带回班里。</p>
 <p class="bodytext">大一暑假，我带队去五里界和木兰山村调研乡村电商。我联系了当地村委会，把队伍分成文书、实践和宣传三个小组。回来后，我们把走访见闻写进调研报告和推文，还剪成了一部短片。</p>
@@ -39,21 +39,17 @@
 <div class="history"><div class="skills"><h3>我的工具箱</h3><div id="skills"></div><p id="skillText" aria-live="polite"></p>
 </div><div class="river"><h3>离开屏幕，去划船</h3><p>在武大赛艇阳光队的两年里，我划过单人艇、双人艇和四人艇。划四人艇时，四个人要在同一个瞬间把桨送进水里。我们一起拿过全国大学生赛艇锦标赛男子四人双桨 500 米冠军和 1000 米亚军。上岸后，我又为「武大体育」写了 3 篇赛事推文。</p></div></div>
 </div></section>
+<section id="works" aria-label="作品书房">
+<iframe src="study.html?v=77" id="studyFrame" loading="lazy" allowfullscreen title="原木书房，50 项作品"></iframe>
+</section>
+<div id="show" aria-hidden="true"></div>
 <section id="experience" class="pad" aria-labelledby="experienceTitle" aria-roledescription="轮播">
 <div class="wrap">
-<div class="sectionTag">01 B　/　PROJECT EXPERIENCE</div>
+<div class="sectionTag">03　/　PROJECT EXPERIENCE</div>
 <div class="row"><h2 class="heading" id="experienceTitle">项目经历<span>.</span></h2>
 <div class="move"><button aria-label="上一段项目经历">←</button><b></b><button aria-label="下一段项目经历">→</button></div></div>
 <div class="featurePanel bridgeFeature" aria-live="polite" aria-atomic="true"></div>
 <div class="projectTabs" role="group" aria-label="切换项目经历"></div>
-</div></section>
-<section id="works" aria-label="作品书房">
-<iframe src="study.html?v=71" id="studyFrame" loading="lazy" allowfullscreen title="原木书房，50 项作品"></iframe>
-</section>
-<section id="show" class="pad"><div class="wrap">
-<div class="sectionTag">03　/　SELECTED WORK</div>
-<div class="row"><h2 class="heading">项目展示<span>.</span></h2><div class="move"><button id="prev" aria-label="上一个项目">←</button><b id="count"></b><button id="next" aria-label="下一个项目">→</button></div></div>
-<div id="feature" class="featurePanel"></div><div id="index" class="projectTabs" aria-label="快速切换项目"></div>
 </div></section>
 <footer id="contact"><div class="wrap"><div class="sectionTag">04　/　CONTACT</div>
 <div class="bye"><div><h2>Let’s Talk<span>!</span></h2><p>有好玩的想法，或是想聊聊我的作品？</p><div class="mail"><a id="email" href="mailto:1278114566@qq.com">1278114566@qq.com</a><button id="copy">复制邮箱</button></div></div><button id="wave" aria-label="和 Victor 击掌"><img src="art/goodbye63.webp?v=70" alt="微笑的 Victor"><canvas id="farewell" width="680" height="562" aria-hidden="true"></canvas><img src="art/F4.webp" alt=""></button></div>
@@ -61,5 +57,5 @@
 </main>
 <dialog id="modal"><div class="dialogTop"><b id="modalTag">VICTOR</b><button id="close" aria-label="关闭窗口">×</button></div><div id="inside"></div></dialog>
 <div role="status" id="toast"></div>
-<script src="data.js?v=76"></script><script src="four.js?v=71"></script><script src="three.min.js"></script><script src="art/victor-atlas.js?v=66"></script><script src="victor.js?v=70"></script><script src="app.js?v=76"></script>
+<script src="data.js?v=76"></script><script src="three.min.js"></script><script src="art/victor-atlas.js?v=66"></script><script src="victor.js?v=70"></script><script src="app.js?v=77"></script>
 </body></html>

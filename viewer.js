@@ -996,7 +996,7 @@ window.addEventListener('keydown',e=>{
 window.onresize=size;
 if(embedded){
  $('.logo').setAttribute('aria-label','返回首页');
- $('.jump').setAttribute('aria-label','前往项目展示');
+ $('.jump').setAttribute('aria-label','前往项目经历');
  window.addEventListener('message',e=>{if(e.source===window.parent&&e.data==='victor:scroll')hide()});
  function alignFrame(){if(!document.fullscreenElement)window.parent.postMessage('victor:align','*')}
  document.addEventListener('click',e=>{if(!e.target.closest('a,dialog')&&!dialog.open)alignFrame()},{capture:true});
