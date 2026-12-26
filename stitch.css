@@ -1,0 +1,14 @@
+
+.stitch{margin:1.25em 0;background:#eee5d4;border-radius:18px;padding:14px;overflow:hidden}
+.stitch .match{position:relative;margin:8% 6% 8% 4%;aspect-ratio:2020/828;isolation:isolate}
+.stitch .match img{display:block;width:60%;max-width:none;max-height:none;margin:0;position:absolute;top:0;left:0;border-radius:0;user-select:none;pointer-events:none}
+.stitch .match img+img{cursor:grab;touch-action:none;pointer-events:auto;opacity:.82;outline:2px solid #fff8ef;box-shadow:0 6px 24px #412e203d}
+.stitch .match img+img:active{cursor:grabbing;opacity:.62}
+.stitch .joined img+img{opacity:1;outline:none;box-shadow:none;mask-image:linear-gradient(to right,transparent,#000 33%)}
+.stitch .matchbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.stitch .matchbar span{margin-right:auto}
+.stitch .matchbar button{padding:8px 14px;background:#304637;color:#fff;border-radius:22px;font-size:14px}
+.stitch .matchbar button:last-child{background:#fff9ee;color:#304637}
+.stitch .matchbar button:disabled{opacity:.55}
+@media(max-width:550px){.stitch .matchbar span{width:100%}.stitch{padding:10px}}
+

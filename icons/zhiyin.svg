@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="stone" x1=".25" y1="0" x2=".68" y2="1"><stop offset="0.0" stop-color="#fff4c4"/><stop offset="0.5" stop-color="#b7e5c2"/><stop offset="1.0" stop-color="#54b7aa"/></linearGradient><linearGradient id="mid" x1=".25" y1="0" x2=".68" y2="1"><stop offset="0.0" stop-color="#5dc7ad"/><stop offset="1.0" stop-color="#16787a"/></linearGradient><linearGradient id="near" x1=".25" y1="0" x2=".68" y2="1"><stop offset="0.0" stop-color="#137b77"/><stop offset="1.0" stop-color="#113e51"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#fffab2"/><stop offset="0.3333333333333333" stop-color="#e5ae52"/><stop offset="0.6666666666666666" stop-color="#ab6729"/><stop offset="1.0" stop-color="#ffda80"/></linearGradient><linearGradient id="sun" x1=".25" y1="0" x2=".68" y2="1"><stop offset="0.0" stop-color="#ffbe53"/><stop offset="1.0" stop-color="#ec5920"/></linearGradient><filter id="shadow" x="-50%" y="-50%" width="200%" height="205%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#1c1539" flood-opacity=".28"/></filter></defs>
+<circle cx="64" cy="65" r="58" fill="url(#gold)"/>
+<clipPath id="disc"><circle cx="64" cy="63" r="55"/></clipPath>
+<g clip-path="url(#disc)">
+<circle cx="64" cy="63" r="55" fill="url(#stone)"/>
+<circle cx="81" cy="38" r="17" fill="url(#sun)"/>
+<path d="M7 64Q27 43 41 52T71 56Q101 38 123 52V128H3Z" fill="#85cdb1"/>
+<path d="M2 57Q25 54 42 33Q49 24 56 38Q66 61 80 62L124 60V126H3Z" fill="url(#mid)"/>
+<path d="M1 60Q34 48 59 71Q88 78 119 42L134 125H2Z" fill="#206d70"/>
+<path d="M0 68Q43 93 88 68Q104 57 122 62V130H0Z" fill="url(#near)"/>
+<g stroke="#ffe7a0" stroke-width="2.8">
+<path d="M7 67Q58 106 122 61"/><path d="M8 76Q57 112 123 69"/><path d="M11 85Q60 118 121 77"/><path d="M11 94Q60 124 122 84"/></g>
+<path d="M40 76L47 94M94 72L90 93" stroke="#ffc569" stroke-width="5"/>
+<path d="M24 29Q36 16 51 15" stroke="white" stroke-opacity=".74" stroke-width="4"/>
+</g><circle cx="64" cy="63" r="55" stroke="#ffeaa1" stroke-width="3"/></svg>

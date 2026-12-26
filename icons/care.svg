@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><radialGradient id="heart" cx="32%" cy="20%" r="82%"><stop offset="0.0" stop-color="#ffc7bc"/><stop offset="0.3333333333333333" stop-color="#ff7580"/><stop offset="0.6666666666666666" stop-color="#ef4157"/><stop offset="1.0" stop-color="#b91c4c"/></radialGradient><linearGradient id="tube" x1=".25" y1="0" x2=".68" y2="1"><stop offset="0.0" stop-color="#8ef7d8"/><stop offset="0.5" stop-color="#27c6b5"/><stop offset="1.0" stop-color="#007481"/></linearGradient><linearGradient id="metal" x1=".25" y1="0" x2=".68" y2="1"><stop offset="0.0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d9f8f0"/><stop offset="1.0" stop-color="#669fa9"/></linearGradient><filter id="shadow" x="-50%" y="-50%" width="200%" height="205%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#1c1539" flood-opacity=".28"/></filter></defs>
+<path d="M56 106C35 93 5 69 5 39 5 10 37 1 56 23 77 1 108 9 108 39 108 66 78 91 56 106Z" fill="url(#heart)" stroke="#ffd0be" stroke-width="2"/>
+<path d="M15 37C15 23 29 14 40 20" stroke="#fff" opacity=".7" stroke-width="6"/>
+<path d="M14 55H34L43 40 55 71 66 51 71 56H89" stroke="#ae2442" stroke-opacity=".38" stroke-width="10"/>
+<path d="M14 53H34L43 38 55 69 66 49 71 54H89" stroke="#fff9e7" stroke-width="7.5"/>
+<g filter="url(#shadow)"><path d="M33 84C44 125 104 132 104 83" stroke="#00666a" stroke-width="12"/>
+<path d="M32 82C44 123 103 130 103 82" stroke="url(#tube)" stroke-width="10"/>
+<path d="M35 82C47 115 85 126 97 99" stroke="#81f0cf" stroke-width="3"/>
+<circle cx="103" cy="73" r="21" fill="#487784"/><circle cx="103" cy="70" r="20" fill="url(#metal)"/>
+<circle cx="103" cy="70" r="14" fill="url(#tube)"/><circle cx="103" cy="69" r="7" fill="#fff6df"/></g></svg>

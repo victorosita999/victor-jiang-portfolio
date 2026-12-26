@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Victor 姜云曦 · 个人作品集</title>
+<meta name="description" content="姜云曦的作品书房。传播学、数字产品与内容创作。">
+<link rel="icon" href="art/H4.webp"><link rel="preload" as="image" href="art/neutral63.webp?v=70"><link rel="stylesheet" href="style.css?v=74">
+<link rel="stylesheet" href="study-frame.css"><link rel="stylesheet" href="four.css"></head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="diag" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="smile" viewBox="0 0 48 48"><path fill="currentColor" stroke="none" d="M24 6C31-5 45 4 40 15C53 18 48 35 38 34C42 47 26 52 22 41C12 52 0 39 8 31C-5 28 0 12 10 14C8 3 18-2 24 6Z"/><g stroke="var(--eyes,#22261c)" stroke-width="3" fill="none" stroke-linecap="round"><path d="M17 18v3m12-4v3m-15 7q10 13 20-2"/></g></symbol>
+</defs></svg>
+<main>
+<section id="home" aria-label="首页">
+<header>
+<a class="brand" href="#home"><svg><use href="#smile"/></svg>Victor<span>.</span></a>
+<nav><a href="#home" class="active">首页</a><a href="#about">关于我</a><a href="#works">作品目录</a><a href="#show">项目展示</a></nav>
+<div class="topbtn"><button id="sound" type="button" title="开启互动音效" aria-label="开启互动音效" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
+<a class="pill black" href="#contact">联系我 <svg><use href="#diag"/></svg></a><button type="button" id="menu" aria-label="打开导航" aria-expanded="false"><span></span><span></span></button></div>
+</header>
+<div class="hero" id="hero">
+<h1 aria-label="VICTOR" id="word"></h1>
+<div class="actor"><button id="face" aria-label="点击切换挥手、思考、受惊和惊讶，拖动转头" type="button"><img id="portrait" alt="姜云曦的卡通形象" src="art/neutral63.webp?v=70" draggable="false"><canvas id="gaze" width="680" height="562" aria-hidden="true"></canvas></button></div>
+<div class="doodle" aria-hidden="true"><svg viewBox="0 0 90 72"><path d="M80 10Q59 66 24 51C-3 37 50 18 38 45Q35 55 10 62M21 49 8 62 26 66"/></svg><span>点我打招呼<br>拖动转头</span></div>
+<div class="intro"><div class="tiny"><span></span> 武汉大学 · 传播学</div><h2>嗨，我是姜云曦<span>!</span></h2><p>做数字产品，也讲有趣的故事。</p><a href="#works" class="pill cream">进入作品书房 <svg><use href="#arr"/></svg></a></div>
+<div class="hero-tools"><button id="gravity" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="4"/><path d="M12 12v8m-4-4 4 4 4-4M3 21h18"/></svg><span>开启重力</span></button><button id="reset" aria-label="重置位置" title="重置位置"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7m-1-7V4m0 6h6"/></svg></button></div>
+</div>
+</section>
+<section id="about" class="pad">
+<div class="wrap"><div class="sectionTag">01 A　/　ABOUT ME</div>
+<div class="bio"><div><h2 class="heading">关于我<span>.</span></h2><p class="lead">我是姜云曦，武汉大学传播学本科生。<br>我写稿、剪视频，也为编辑做工具。</p>
+<p class="bodytext">在《少年新闻报》实习时，我参与选题、撰稿和校对，发表了 6 篇稿件。找选题常常要在不同媒体网站间来回切换，我就独立开发了「小小新闻官」，把栏目、热搜和关键词检索放在同一页。</p>
+<p class="bodytext">在武大「狐说」，我为长文章剪了 11 条导读视频，琢磨怎样用开头几秒吸引读者。做产品时，我也留意读者会在哪一步停下来。比如，读懂了英文评论却不知道怎么回，能不能在原帖里试写一句？我们把这个想法写进了 <button class="storyLink" data-bridge>小红书英语学习 PRD ↗</button>。</p>
+<div class="bio-links"><button class="pill black" id="resume">查看履历 <svg><use href="#diag"/></svg></button><a href="resume.pdf?v=72" download="姜云曦简历.pdf">下载简历 ↓</a></div></div>
+<div class="profile"><img class="clip" src="art/R3.webp" alt=""><div class="portraitWrap"><img src="art/victor-smile.webp" alt="微笑的 Victor"></div><div><small>WUHAN UNIVERSITY</small><h3>姜云曦<em>Victor</em></h3><p>新闻与传播学院 · 传播学</p><p>2024.09 — 至今</p><div class="marks"><b>3.77<small>GPA / 4.0</small></b><b>7.5<small>IELTS</small></b></div></div></div></div>
+<div class="history"><div class="skills"><h3>我的工具箱</h3><div id="skills"></div><p id="skillText" aria-live="polite"></p>
+</div><div class="river"><h3>离开屏幕，去划船</h3><p>在武大赛艇阳光队的两年里，我和队友拿下了全国大学生赛艇锦标赛男子四人双桨 500 米冠军、1000 米亚军。回到岸上，我为「武大体育」写了 3 篇赛事推文，让更多人看到我们在水上的故事。</p></div></div>
+</div></section>
+<section id="experience" class="pad" aria-labelledby="experienceTitle" aria-roledescription="轮播">
+<div class="wrap">
+<div class="sectionTag">01 B　/　PROJECT EXPERIENCE</div>
+<div class="row"><h2 class="heading" id="experienceTitle">项目经历<span>.</span></h2>
+<div class="move"><button aria-label="上一段项目经历">←</button><b></b><button aria-label="下一段项目经历">→</button></div></div>
+<div class="featurePanel bridgeFeature" aria-live="polite" aria-atomic="true"></div>
+<div class="projectTabs" role="group" aria-label="切换项目经历"></div>
+</div></section>
+<section id="works" aria-label="作品书房">
+<iframe src="study.html?v=71" id="studyFrame" loading="lazy" allowfullscreen title="原木书房，50 项作品"></iframe>
+</section>
+<section id="show" class="pad"><div class="wrap">
+<div class="sectionTag">03　/　SELECTED WORK</div>
+<div class="row"><h2 class="heading">项目展示<span>.</span></h2><div class="move"><button id="prev" aria-label="上一个项目">←</button><b id="count"></b><button id="next" aria-label="下一个项目">→</button></div></div>
+<div id="feature" class="featurePanel"></div><div id="index" class="projectTabs" aria-label="快速切换项目"></div>
+</div></section>
+<footer id="contact"><div class="wrap"><div class="sectionTag">04　/　CONTACT</div>
+<div class="bye"><div><h2>Let’s Talk<span>!</span></h2><p>有好玩的想法，或是想聊聊我的作品？</p><div class="mail"><a id="email" href="mailto:1278114566@qq.com">1278114566@qq.com</a><button id="copy">复制邮箱</button></div></div><button id="wave" aria-label="和 Victor 击掌"><img src="art/goodbye63.webp?v=70" alt="微笑的 Victor"><canvas id="farewell" width="680" height="562" aria-hidden="true"></canvas><img src="art/F4.webp" alt=""></button></div>
+<div class="credits"><span>© 2026 姜云曦 · Victor</span><a href="#home">回到顶部 ↑</a></div></div></footer>
+</main>
+<dialog id="modal"><div class="dialogTop"><b id="modalTag">VICTOR</b><button id="close" aria-label="关闭窗口">×</button></div><div id="inside"></div></dialog>
+<div role="status" id="toast"></div>
+<script src="data.js?v=74"></script><script src="four.js?v=71"></script><script src="three.min.js"></script><script src="art/victor-atlas.js?v=66"></script><script src="victor.js?v=70"></script><script src="app.js?v=74"></script>
+</body></html>

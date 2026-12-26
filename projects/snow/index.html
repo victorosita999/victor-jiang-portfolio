@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>登船雪龙：我在南极卸货现场</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#04070a;
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",system-ui,sans-serif;
+  color:#eaf1f7;user-select:none}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04070a}
+#frame{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;overflow:hidden;background:#000}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+
+/* ===== 顶部进度条 ===== */
+#top{position:absolute;left:0;right:0;top:0;z-index:14;padding:34px 0 0;pointer-events:none;
+  opacity:1;transition:opacity .35s ease}
+#top:before{content:"";position:absolute;left:0;right:0;top:0;height:84px;
+  background:linear-gradient(180deg,rgba(4,8,12,.78) 0%,rgba(4,8,12,.42) 46%,rgba(4,8,12,0) 100%)}
+#top.hide{opacity:0}
+#line{position:relative;height:4px;margin:0 46px;border-radius:2px;background:rgba(226,238,247,.28)}
+#fill{height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#3BA9BE,#4FC8DD);box-shadow:0 0 10px rgba(79,200,221,.65)}
+#boat{position:absolute;top:2px;left:0;height:30px;transform:translate(-50%,-100%);
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+#stops{position:relative;height:18px;margin:7px 46px 0}
+#stops b{font-weight:400;font-size:10.5px;letter-spacing:.14em;color:rgba(196,214,228,.5);
+  position:absolute;top:0;left:0;white-space:nowrap;transform:translateX(-50%);
+  padding-top:6px;transition:color .3s}
+#stops b:before{content:"";position:absolute;left:50%;top:-9px;width:5px;height:5px;border-radius:50%;
+  transform:translateX(-50%);background:rgba(226,238,247,.3);transition:all .3s}
+#stops b:first-child{transform:none}
+#stops b:first-child:before{left:0;transform:none}
+#stops b.on{color:#8FE4F4}
+#stops b.on:before{background:#4FC8DD;box-shadow:0 0 8px rgba(79,200,221,.95)}
+
+/* ===== 到点前压暗 ===== */
+#dim{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 50%,rgba(4,10,16,.2) 0%,rgba(4,10,16,.76) 100%);
+  opacity:0;transition:opacity .3s ease;pointer-events:none;z-index:5}
+#dim.on{opacity:1}
+
+/* ===== 地图卡（整屏图） ===== */
+#mapcard{position:absolute;inset:0;z-index:11;opacity:0;pointer-events:none;transition:opacity .3s;
+  display:flex;align-items:center;justify-content:flex-end;padding:0 3.6% 0 0}
+#mapcard.show{opacity:1;pointer-events:auto}
+#mapcard .mw{position:relative;width:min(820px,60%);border-radius:16px;overflow:hidden;
+  border:1px solid rgba(79,200,221,.26);background:#070d13;
+  box-shadow:0 20px 60px rgba(0,0,0,.55);
+  transform:translateY(10px) scale(.985);transition:transform .3s;
+  container-type:inline-size}
+#mapcard.show .mw{transform:none}
+#mapcard img{width:100%;height:auto;display:block;pointer-events:none}
+
+/* 右侧面板改为可交互 HTML（盖住底图上的静态面板） */
+.mpanel{position:absolute;left:55.2%;top:19.9%;right:2.2%;bottom:20%;box-sizing:border-box;
+  background:linear-gradient(155deg,#0c161f,#070e14 58%,#0a131a);
+  border:1px solid rgba(79,200,221,.22);border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  padding:1.6cqw 1.6cqw 1.35cqw;display:flex;flex-direction:column;gap:.7cqw;overflow:hidden}
+.mpill{position:absolute;top:19.9%;right:7.2%;transform:translateY(-50%);z-index:3;
+  font-size:1.15cqw;font-weight:800;letter-spacing:.06em;color:#04252e;
+  background:linear-gradient(180deg,#54d9ee,#2fbcd8);border-radius:99px;
+  padding:.28cqw .85cqw;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap;
+  transition:opacity .2s}
+#mapcard .mw:has(.mimg.on) .mpill{opacity:0}
+.mkick{font-size:15px;font-size:1.4cqw;color:#4fc8dd;letter-spacing:.13em;font-weight:700}
+.mh{font-size:26px;font-size:2.32cqw;font-weight:800;color:#f2fbff;line-height:1.06;margin:-.1cqw 0 .1cqw}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.7cqw;flex:1;min-height:0}
+.mcell{appearance:none;-webkit-appearance:none;font:inherit;text-align:left;cursor:pointer;color:inherit;
+  border-radius:.55cqw;background:rgba(255,255,255,.028);border:1px solid rgba(126,164,190,.16);
+  padding:.3cqw .65cqw;display:flex;flex-direction:column;justify-content:center;gap:.05cqw;overflow:hidden;
+  transition:background .16s,border-color .16s,transform .1s}
+.mcell:hover{background:rgba(79,200,221,.10);border-color:rgba(79,200,221,.55)}
+.mcell:active{transform:scale(.985)}
+.mcell.on{background:rgba(79,200,221,.14);border-color:rgba(79,200,221,.8);
+  box-shadow:0 0 0 1px rgba(79,200,221,.3) inset}
+.md{font-size:14px;font-size:1.3cqw;color:#5fb9cf;font-weight:700;letter-spacing:.05em;line-height:1.05;flex:none}
+.mt{font-size:20px;font-size:1.85cqw;color:#eef8fc;font-weight:700;line-height:1.05;white-space:nowrap;flex:none}
+.ms{font-size:12px;font-size:1.13cqw;color:#8ba3b2;line-height:1.05;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:none}
+.mgo{margin-top:.15cqw;height:3.6cqw;border-radius:.5cqw;cursor:pointer;font:inherit;flex:none;
+  font-size:19px;font-size:1.78cqw;font-weight:700;color:#d8f3fa;letter-spacing:.16em;
+  background:linear-gradient(180deg,rgba(30,96,116,.55),rgba(16,60,76,.55));
+  border:1px solid rgba(79,200,221,.6);transition:background .16s,transform .1s}
+.mgo:hover{background:linear-gradient(180deg,rgba(44,136,162,.7),rgba(20,78,98,.72))}
+.mgo:active{transform:translateY(1px)}
+/* 点开节点：整卡换成实拍图 */
+.mimg{position:absolute;inset:0;background:#050a0e;opacity:0;pointer-events:none;transition:opacity .22s}
+.mimg.on{opacity:1;pointer-events:auto}
+.mimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.mgrad{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(3,8,12,.95) 0%,rgba(3,8,12,.82) 34%,rgba(3,8,12,.18) 66%,rgba(3,8,12,.42) 100%)}
+.miback{position:absolute;top:2.2cqw;left:2.6cqw;z-index:2;font:inherit;font-size:1.62cqw;color:#cfe9f2;
+  background:rgba(6,14,20,.55);border:1px solid rgba(79,200,221,.35);border-radius:99px;
+  padding:.5cqw 1.1cqw;cursor:pointer;letter-spacing:.04em;backdrop-filter:blur(4px)}
+.miback:hover{color:#7fe2f7;border-color:rgba(79,200,221,.7)}
+.mitxt{position:absolute;left:2.8cqw;bottom:2.4cqw;width:63%}
+.midd{font-size:1.7cqw;color:#5fd0e6;font-weight:700;letter-spacing:.09em;margin-bottom:.45cqw}
+.mitt{font-size:3.2cqw;font-weight:800;color:#f5fdff;line-height:1.1;margin-bottom:.7cqw;
+  text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.miii{font-size:1.92cqw;line-height:1.55;color:#bdd2dc}
+.miii b{color:#eefaff;font-weight:700}
+.mibtn{position:absolute;right:2.6cqw;bottom:2.6cqw;z-index:2;font:inherit;font-size:1.8cqw;font-weight:700;
+  color:#d8f3fa;letter-spacing:.14em;padding:.9cqw 1.8cqw;border-radius:.5cqw;cursor:pointer;
+  background:linear-gradient(180deg,rgba(30,96,116,.75),rgba(16,60,76,.75));
+  border:1px solid rgba(79,200,221,.6);transition:background .16s,transform .1s;backdrop-filter:blur(4px)}
+.mibtn:hover{background:linear-gradient(180deg,rgba(44,136,162,.88),rgba(20,78,98,.88))}
+.mibtn:active{transform:translateY(1px)}
+
+/* ===== 人物交互卡 ===== */
+#card{position:absolute;inset:0;z-index:11;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;
+  padding:0 3.6% 0 0}
+#card.show{pointer-events:auto}
+.cwrap{width:min(820px,60%);max-height:90%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(160deg,rgba(11,23,32,.99),rgba(5,11,17,1));
+  border:1px solid rgba(79,200,221,.26);border-radius:16px;padding:16px 18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.55);
+  opacity:0;transform:translateY(10px) scale(.985);transition:opacity .3s,transform .3s}
+.cwrap.in{opacity:1;transform:none}
+.cwrap::-webkit-scrollbar{width:4px}
+.cwrap::-webkit-scrollbar-thumb{background:rgba(79,200,221,.3);border-radius:2px}
+
+.chead{display:flex;align-items:center;gap:11px}
+.cav{width:46px;height:58px;object-fit:cover;border-radius:7px;border:1px solid rgba(79,200,221,.3);flex:none}
+.cwho{flex:1;min-width:0}
+.cwho .crole{display:block;font-size:10px;letter-spacing:.2em;color:#4FC8DD}
+.cwho .cname{font-size:19px;font-weight:800;letter-spacing:.04em;margin-top:2px;display:inline-block}
+.cwho .cen{font-size:9.5px;letter-spacing:.26em;color:rgba(160,185,205,.6);margin-left:8px}
+.cbadge{flex:none;font-size:10px;letter-spacing:.1em;color:#8FE4F4;border:1px solid rgba(79,200,221,.4);
+  border-radius:100px;padding:4px 11px;background:rgba(79,200,221,.1);white-space:nowrap}
+
+.cplace{margin-top:13px;display:flex;align-items:center;gap:8px;
+  font-size:11px;letter-spacing:.16em;color:rgba(143,228,244,.9)}
+.cplace:before{content:"";width:14px;height:1px;background:#4FC8DD;flex:none}
+
+.clead{margin-top:9px;font-size:13px;line-height:1.85;color:rgba(214,228,238,.92)}
+.clead:empty{display:none}
+
+.dev{margin-top:12px;border:1px solid rgba(79,200,221,.22);border-radius:11px;padding:11px 13px;
+  background:linear-gradient(140deg,rgba(79,200,221,.09),rgba(79,200,221,.02))}
+.dev .dn{font-size:9.5px;letter-spacing:.24em;color:#4FC8DD}
+.dev .dt{font-size:14px;font-weight:700;margin-top:4px;letter-spacing:.02em}
+.dev .dd{font-size:12px;line-height:1.85;color:rgba(196,214,228,.8);margin-top:6px}
+.dev .ds{margin-top:7px;font-size:11.5px;color:#7FE3F2;letter-spacing:.03em}
+
+/* 实拍参考 */
+.ph{margin-top:11px;position:relative;border-radius:10px;overflow:hidden;cursor:zoom-in;
+  border:1px solid rgba(79,200,221,.22);background:#070d13}
+.ph img{display:block;width:100%;height:168px;object-fit:cover;transition:transform .35s}
+.ph:hover img{transform:scale(1.02)}
+.ph .pt{position:absolute;left:0;top:0;font-size:9px;letter-spacing:.22em;color:#cff4fb;
+  background:rgba(4,10,16,.7);padding:3px 9px;border-radius:0 0 8px 0}
+.ph .pz{position:absolute;right:8px;top:8px;font-size:9px;letter-spacing:.1em;color:#d6f6ff;
+  background:rgba(4,10,16,.62);border:1px solid rgba(79,200,221,.45);border-radius:100px;
+  padding:3px 9px;backdrop-filter:blur(2px)}
+.phs{position:absolute;left:0;right:0;bottom:0;padding:5px 9px;font-size:9px;line-height:1.4;
+  color:rgba(226,240,248,.9);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(180deg,rgba(4,8,12,0) 0%,rgba(4,8,12,.82) 62%,rgba(4,8,12,.94) 100%)}
+
+/* 实拍图放大层 */
+#lb{position:fixed;inset:0;z-index:60;background:rgba(3,7,11,.975);display:flex;
+  align-items:center;justify-content:center;flex-direction:column;padding:2.4vh 2.4vw;
+  opacity:0;pointer-events:none;transition:opacity .22s}
+#lb.on{opacity:1;pointer-events:auto}
+#lb img{max-width:100%;max-height:78vh;width:auto;border-radius:6px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7);border:1px solid rgba(79,200,221,.22)}
+#lbcap{margin-top:12px;max-width:min(1000px,94vw);font-size:12px;line-height:1.7;
+  color:rgba(214,232,242,.9);text-align:center}
+#lbcap b{color:#8FE4F4;font-weight:600}
+#lbtip{margin-top:8px;font-size:10.5px;letter-spacing:.18em;color:rgba(150,176,196,.55)}
+
+.cq{margin-top:13px;font-size:13.5px;font-weight:700;line-height:1.7}
+.cq em{color:#4FC8DD;font-style:normal;font-size:10px;letter-spacing:.2em;display:block;margin-bottom:5px}
+
+.opt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+  min-height:52px;padding:11px 14px;margin-top:9px;border-radius:11px;
+  border:1px solid rgba(79,200,221,.3);background:rgba(79,200,221,.07);
+  color:#e6f2f8;font-size:13px;line-height:1.55;
+  transition:all .18s ease}
+.opt:hover,.opt:active{background:rgba(79,200,221,.18);border-color:rgba(79,200,221,.6)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(79,200,221,.2);
+  color:#8FE4F4;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.opt .ar{margin-left:auto;color:rgba(143,228,244,.6);font-size:15px;flex:none}
+.opt.dim{opacity:.42;pointer-events:none}
+.opt.picked{border-color:rgba(79,200,221,.8);background:rgba(79,200,221,.2)}
+.opt.wrong{border-color:rgba(232,120,110,.7);background:rgba(232,120,110,.12);pointer-events:none}
+.opt.wrong .k{background:rgba(232,120,110,.28);color:#FFD9D4}
+.opt.hint{border-color:rgba(79,224,166,.75);background:rgba(79,224,166,.12);
+  box-shadow:0 0 0 1px rgba(79,224,166,.35) inset}
+.opt.hint .k{background:rgba(79,224,166,.28);color:#C8FFEB}
+#copts.picked-only .opt:not(.picked){display:none}
+#copts.picked-only .opt.picked{min-height:44px;background:rgba(79,200,221,.16)}
+
+.ans{margin-top:11px;border-left:2px solid #4FC8DD;border-radius:0 10px 10px 0;
+  padding:11px 13px;background:rgba(79,200,221,.08);font-size:12.5px;line-height:1.9;
+  color:rgba(206,222,234,.9)}
+.ans b{color:#8FE4F4}
+.ans.good{border-left-color:#4FE0A6;background:rgba(79,224,166,.08)}
+.ans.good b{color:#8CFFD2}
+.ans.bad{border-left-color:#E8786E;background:rgba(232,120,110,.08)}
+.ans.bad b{color:#FFC3BC}
+.btn.off{opacity:.42;pointer-events:none;border-color:rgba(79,200,221,.2);background:rgba(79,200,221,.05)}
+
+.btnrow{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:-1px;z-index:2;
+  background:linear-gradient(180deg,rgba(5,11,17,0) 0%,rgba(5,11,17,.96) 40%,rgba(5,11,17,1) 100%);
+  padding-top:7px;padding-bottom:7px}
+.btn{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;
+  border-radius:11px;font-size:12.5px;letter-spacing:.1em;cursor:pointer;font-family:inherit;
+  border:1px solid rgba(79,200,221,.5);color:#cff4fb;background:rgba(79,200,221,.14);transition:all .2s}
+.btn:hover{background:rgba(79,200,221,.26)}
+
+/* ===== 播放 UI ===== */
+#ui{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:1;transition:opacity .4s ease}
+#ui.hide{opacity:0}
+#tap{position:absolute;inset:0;z-index:7;cursor:pointer}
+#pausemark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:9;
+  width:74px;height:74px;border-radius:50%;background:rgba(4,10,16,.55);border:1px solid rgba(226,238,247,.3);
+  display:flex;align-items:center;justify-content:center;opacity:0;transition:all .22s ease;pointer-events:none}
+#pausemark.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#pausemark i{width:16px;height:18px;border-left:5px solid #eaf1f7;border-right:5px solid #eaf1f7;margin-left:4px}
+#badges{position:absolute;top:44px;right:14px;display:flex;align-items:center;gap:2px;z-index:12;
+  padding:3px 10px 3px 7px;border-radius:100px;background:rgba(5,13,20,.42);
+  border:1px solid rgba(206,230,244,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:opacity .3s ease}
+.bd{width:20px;height:20px;display:flex;align-items:center;justify-content:center;
+  transition:all .45s ease;transform-origin:50% 50%}
+.bd svg{width:15px;height:15px;overflow:visible}
+.bd svg path{fill:none;stroke:rgba(224,240,250,.5);stroke-width:1.5;stroke-linejoin:round;
+  transition:all .45s ease}
+.bd.on svg path{fill:url(#starGrad);stroke:#d9fbff;stroke-width:1.1}
+.bd.on{filter:drop-shadow(0 0 6px rgba(120,225,255,.9))}
+.bd.pop{animation:bdpop .62s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes bdpop{0%{transform:scale(.35) rotate(-40deg);opacity:.2}55%{transform:scale(1.42) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+#bcount{font-size:9.5px;letter-spacing:.1em;color:rgba(230,244,252,.9);margin-left:7px;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+/* 碎片提示 */
+#toast{position:absolute;left:50%;top:9%;transform:translate(-50%,-160%);z-index:60;
+  display:flex;align-items:center;gap:11px;padding:9px 18px 9px 11px;border-radius:100px;
+  background:linear-gradient(100deg,rgba(10,26,34,.96),rgba(7,16,22,.96));
+  border:1px solid rgba(79,200,221,.5);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 24px rgba(79,200,221,.18);
+  opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.3),opacity .4s;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast .ti{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,rgba(143,236,255,.28),rgba(79,200,221,.06));
+  border:1px solid rgba(143,236,255,.5);box-shadow:0 0 16px rgba(79,200,221,.55)}
+#toast .ti svg{width:19px;height:19px}
+#toast .ti svg path{fill:url(#starGrad);stroke:#e8ffff;stroke-width:1;stroke-linejoin:round}
+#toast .ti{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{box-shadow:0 0 12px rgba(79,200,221,.45)}50%{box-shadow:0 0 22px rgba(143,236,255,.8)}}
+#toast .tt{display:flex;flex-direction:column;line-height:1.35;text-align:left}
+#toast .tt b{font-size:11.5px;letter-spacing:.1em;color:#e8fbff;font-weight:800}
+#toast .tt span{font-size:10px;letter-spacing:.06em;color:rgba(160,200,216,.85);margin-top:2px}
+#info{position:absolute;bottom:16px;right:16px;z-index:12;width:22px;height:22px;border-radius:50%;
+  border:1px solid rgba(226,238,247,.35);color:rgba(226,238,247,.8);font-size:12px;line-height:20px;
+  text-align:center;cursor:pointer;font-style:italic;font-family:Georgia,serif;background:rgba(4,10,16,.4)}
+#info:hover{border-color:#4FC8DD;color:#4FC8DD}
+
+/* ===== 通用层 ===== */
+.layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:5%;background:radial-gradient(90% 80% at 50% 40%,#0b1620 0%,#04070a 78%)}
+.layer.hidden{display:none}
+
+/* ===== 封面 ===== */
+#cover{z-index:40;display:block;padding:0;overflow:hidden;cursor:pointer;background:#04070a}
+#cover.hidden{display:none!important}
+#cover .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+#cover .cvin{position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(4,7,10,.93) 0%,rgba(4,7,10,.72) 30%,rgba(4,7,10,.18) 58%,rgba(4,7,10,.42) 100%)}
+#cover .cvbox{position:absolute;left:6.5%;top:46%;transform:translateY(-58%);text-align:left;max-width:58%}
+#cover .kick{font-size:10.5px;letter-spacing:.4em;color:#4FC8DD;margin-bottom:12px}
+#cover h1{font-family:"Songti SC","STZhongsong","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+  font-size:clamp(30px,5.9vw,76px);font-weight:700;letter-spacing:.16em;line-height:1.1;
+  color:#f2f8fc;text-shadow:0 4px 26px rgba(0,0,0,.72),0 1px 0 rgba(255,255,255,.16)}
+#cover .sub{margin-top:14px;display:flex;align-items:center;gap:10px;
+  font-size:clamp(11px,1.5vw,16px);color:rgba(206,224,238,.9);letter-spacing:.28em}
+#cover .sub i{display:block;width:26px;height:1px;background:#4FC8DD;opacity:.8}
+#cover .cvplay{position:absolute;left:6.5%;bottom:15%;display:flex;align-items:center;gap:14px}
+#play{width:clamp(52px,7.2vw,78px);height:clamp(52px,7.2vw,78px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(79,200,221,.28),rgba(79,200,221,.1));
+  border:1px solid rgba(79,200,221,.75);box-shadow:0 0 30px rgba(79,200,221,.3);transition:all .25s ease}
+#cover:hover #play{transform:scale(1.06);box-shadow:0 0 52px rgba(79,200,221,.5)}
+#play i{width:0;height:0;border-left:clamp(14px,1.9vw,20px) solid #d8f6fc;
+  border-top:clamp(9px,1.25vw,13px) solid transparent;border-bottom:clamp(9px,1.25vw,13px) solid transparent;margin-left:5px}
+#cover .cvtip{font-size:11.5px;letter-spacing:.16em;color:rgba(206,224,238,.82)}
+#cover .cvfoot{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;
+  font-size:10.5px;letter-spacing:.14em;color:rgba(160,182,200,.66)}
+
+#rotate{display:none;z-index:60;background:#04070a;overflow:hidden;
+  position:fixed;inset:0;width:100vw;height:100vh;padding:0}
+#rotate .rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%}
+#rotate .rvmask{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(4,7,10,.7) 0%,rgba(4,7,10,.34) 34%,rgba(4,7,10,.62) 62%,rgba(4,7,10,.9) 100%)}
+#rotate .rbox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+@media (orientation:portrait){
+  #rotate{display:flex}
+  #rotate b{font-size:16px;letter-spacing:.1em}
+  #rotate span{margin-top:12px;font-size:12px;color:rgba(180,200,214,.6)}
+  #rotate .ico{width:44px;height:70px;border:2px solid rgba(79,200,221,.8);border-radius:7px;margin-bottom:24px;
+    position:relative;animation:rot 2.2s ease-in-out infinite}
+  #rotate .ico:after{content:"";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);
+    width:14px;height:2px;border-radius:2px;background:rgba(79,200,221,.9)}
+}
+@keyframes rot{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+
+/* ===== 片尾 ===== */
+#end{z-index:35;overflow-y:auto;overflow-x:hidden;padding:3% 3.4%}
+#end>*{flex:none}
+#end .t{font-size:clamp(15px,2.2vw,22px);font-weight:700;letter-spacing:.06em}
+#end .s{margin-top:7px;font-size:11.5px;color:rgba(180,200,214,.65);letter-spacing:.12em}
+#end .btns{margin-top:15px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#end .btn2{padding:10px 24px;border-radius:100px;font-size:12.5px;letter-spacing:.1em;cursor:pointer;
+  border:1px solid rgba(79,200,221,.55);color:#cff4fb;background:rgba(79,200,221,.12);transition:all .2s}
+#end .btn2:hover{background:rgba(79,200,221,.24)}
+#end .btn2.ghost{border-color:rgba(160,190,210,.3);color:rgba(196,214,228,.85);background:transparent}
+/* 碎片收集 */
+#frags{margin-top:14px;display:flex;gap:9px}
+.fg{width:clamp(76px,8.6vw,100px);padding:8px 6px 7px;border-radius:10px;text-align:center;
+  background:rgba(255,255,255,.025);border:1px dashed rgba(196,216,232,.2);
+  opacity:.34;filter:saturate(.3);transition:all .5s ease}
+.fg i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 auto 5px;
+  border-radius:50%;border:1px dashed rgba(196,216,232,.35);transition:all .5s ease}
+.fg i svg{width:13px;height:13px;overflow:visible}
+.fg i svg path{fill:none;stroke:rgba(210,232,244,.5);stroke-width:1.5;stroke-linejoin:round;transition:all .5s ease}
+.fg b{display:block;font-size:10px;letter-spacing:.06em;color:#cfe6f0;white-space:nowrap}
+.fg span{display:block;font-size:8px;letter-spacing:.04em;color:rgba(150,178,198,.75);margin-top:3px;white-space:nowrap}
+.fg.got{opacity:1;filter:none;border:1px solid rgba(79,200,221,.45);
+  background:linear-gradient(160deg,rgba(79,200,221,.16),rgba(79,200,221,.03));
+  box-shadow:0 0 20px rgba(79,200,221,.16)}
+.fg.got i{color:#052027;background:radial-gradient(circle at 50% 40%,rgba(143,236,255,.35),rgba(79,200,221,.06));
+  border:1px solid rgba(190,246,255,.85);box-shadow:0 0 14px rgba(79,200,221,.6)}
+.fg.got i svg path{fill:url(#starGrad);stroke:#e6feff;stroke-width:1.1}
+#frags.merge .fg{animation:fgpop .7s cubic-bezier(.2,.9,.3,1.4) both}
+#frags.merge .fg:nth-child(2){animation-delay:.09s}
+#frags.merge .fg:nth-child(3){animation-delay:.18s}
+#frags.merge .fg:nth-child(4){animation-delay:.27s}
+@keyframes fgpop{0%{transform:translateY(6px) scale(.9)}50%{transform:translateY(-4px) scale(1.07)}100%{transform:none}}
+#fstate{margin-top:9px;font-size:10px;letter-spacing:.2em;color:rgba(150,178,198,.7)}
+#fstate.ready{color:#4FC8DD}
+#end .credits{margin-top:14px;font-size:9px;line-height:1.85;color:rgba(140,166,186,.5);letter-spacing:.04em}
+
+.sumEntry{position:relative;flex:none;margin-top:14px;width:min(560px,88%);cursor:pointer;text-align:left;
+  background:linear-gradient(120deg,rgba(79,200,221,.14),rgba(79,200,221,.035));
+  border:1px solid rgba(79,200,221,.42);border-radius:12px;padding:13px 18px;overflow:hidden;
+  display:flex;align-items:center;gap:14px;transition:all .22s ease}
+.sumEntry:before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;
+  background:linear-gradient(100deg,rgba(79,200,221,0),rgba(143,236,255,.22),rgba(79,200,221,0))}
+.sumEntry:hover{background:linear-gradient(120deg,rgba(79,200,221,.26),rgba(79,200,221,.08));
+  box-shadow:0 0 26px rgba(79,200,221,.22);transform:translateY(-1px)}
+.sumEntry .se1{font-size:9.5px;letter-spacing:.3em;color:#4FC8DD}
+.sumEntry .se2{font-size:12.5px;letter-spacing:.04em;margin-top:4px;color:#eaf1f7}
+.sumEntry .se3{margin-left:auto;font-size:11px;color:#8FE4F4;letter-spacing:.1em;white-space:nowrap}
+.sumEntry.locked{border-style:dashed;border-color:rgba(160,190,210,.26);
+  background:rgba(255,255,255,.025);box-shadow:none}
+.sumEntry.locked .se1{color:rgba(160,190,210,.6)}
+.sumEntry.locked .se2{color:rgba(200,216,228,.6)}
+.sumEntry.locked .se3{color:rgba(160,190,210,.6)}
+.sumEntry.ready{border-color:rgba(143,236,255,.75);
+  box-shadow:0 0 0 1px rgba(79,200,221,.35) inset,0 0 34px rgba(79,200,221,.4);
+  animation:seglow 2.6s ease-in-out infinite}
+.sumEntry.ready:before{opacity:1;animation:sesweep 2.6s linear infinite}
+@keyframes seglow{0%,100%{box-shadow:0 0 0 1px rgba(79,200,221,.3) inset,0 0 22px rgba(79,200,221,.28)}
+  50%{box-shadow:0 0 0 1px rgba(143,236,255,.5) inset,0 0 42px rgba(79,200,221,.55)}}
+@keyframes sesweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.sumEntry.shake{animation:seshake .45s ease}
+@keyframes seshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ===== 成果总结 ===== */
+#summary{z-index:45;padding:2.6% 4.2%;cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(92% 82% at 50% 34%,rgba(9,20,30,.9) 0%,rgba(3,6,9,.975) 74%)}
+#summary.hidden{display:none!important}
+#summary .sumbg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;
+  filter:blur(15px) saturate(.85) brightness(.6);opacity:.8;pointer-events:none}
+#summary .sumveil{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 60% at 50% 10%,rgba(79,200,221,.16),rgba(79,200,221,0) 70%),
+             radial-gradient(120% 100% at 50% 60%,rgba(3,7,11,0) 30%,rgba(3,7,11,.72) 100%),
+             linear-gradient(180deg,rgba(3,7,11,.12) 0%,rgba(3,7,11,.7) 74%)}
+#summary .s43{display:none}
+#summary .sglow{position:absolute;left:50%;top:-14%;width:min(720px,72%);height:46%;transform:translateX(-50%);
+  pointer-events:none;background:radial-gradient(ellipse at center,rgba(79,200,221,.2),rgba(79,200,221,0) 68%);
+  filter:blur(6px)}
+.sumWrap{position:relative;z-index:2;width:100%;max-width:1180px;height:auto;
+  display:flex;flex-direction:column;justify-content:center;gap:0;
+  transform-origin:50% 50%;transition:transform .3s ease}
+.sumHead{text-align:center;flex:none;margin-bottom:10px}
+.sumHead .k{font-size:9.5px;letter-spacing:.44em;color:#4FC8DD}
+.sumHead h2{font-size:clamp(15px,2.1vw,23px);font-weight:800;letter-spacing:.06em;margin-top:7px;
+  background:linear-gradient(96deg,#ffffff 20%,#8becff 60%,#4FC8DD 96%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff}
+.sumHead .s{font-size:10.5px;color:rgba(160,185,205,.72);margin-top:5px;letter-spacing:.12em}
+.sumHead .shfrag{display:inline-flex;gap:7px;margin-top:8px;vertical-align:middle}
+.sumHead .shfrag i{width:16px;height:16px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 0 5px rgba(120,225,255,.65))}
+.sumHead .shfrag i svg{width:14px;height:14px;overflow:visible}
+.sumHead .shfrag i svg path{fill:url(#starGrad);stroke:#e8ffff;stroke-width:1;stroke-linejoin:round}
+.sumRoute{flex:none;display:flex;align-items:center;justify-content:center;gap:0;
+  margin:0 auto 13px;font-size:9px;letter-spacing:.1em;color:rgba(160,190,208,.7)}
+.sumRoute i{font-style:normal;white-space:nowrap;padding:0 2px}
+.sumRoute u{display:block;width:clamp(10px,2.4vw,34px);height:1px;margin:0 5px;
+  background:linear-gradient(90deg,rgba(79,200,221,.15),rgba(79,200,221,.7),rgba(79,200,221,.15))}
+.sumRoute i.hot{color:#8FE4F4;font-weight:700}
+.sumGrid{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.sm{position:relative;overflow:hidden;text-align:left;border-radius:12px;cursor:pointer;
+  background:linear-gradient(158deg,rgba(14,28,38,.9),rgba(7,14,21,.95)),
+             radial-gradient(130% 100% at 18% 0%,rgba(79,200,221,.12),rgba(79,200,221,0) 62%);
+  border:1px solid rgba(79,200,221,.22);box-shadow:0 10px 30px rgba(0,0,0,.3);
+  opacity:0;transform:translateY(10px)}
+.smBody{display:grid;padding:10px 14px 8px 16px}
+.smFace{grid-area:1/1;transition:opacity .26s ease,transform .26s ease}
+.smB{opacity:0;visibility:hidden;transform:translateY(5px)}
+.sm.flip .smF{opacity:0;visibility:hidden;transform:translateY(-5px)}
+.sm.flip .smB{opacity:1;visibility:visible;transform:none}
+.more{margin-top:5px;font-size:8.5px;letter-spacing:.16em;color:rgba(143,236,255,.68);transition:color .2s}
+.sm:hover .more{color:#9FEAFA}
+.smB .more{color:rgba(150,190,206,.6)}
+.sumWrap.in .sm{animation:smin .55s cubic-bezier(.2,.9,.3,1.1) forwards}
+.sumWrap.in .sm:nth-child(2){animation-delay:.08s}
+.sumWrap.in .sm:nth-child(3){animation-delay:.16s}
+.sumWrap.in .sm:nth-child(4){animation-delay:.24s}
+@keyframes smin{to{opacity:1;transform:none}}
+.sm{transition:box-shadow .3s ease,transform .3s ease}
+.sm:hover{box-shadow:0 14px 38px rgba(0,0,0,.36),0 0 0 1px rgba(79,200,221,.24) inset;transform:translateY(-2px)}
+.sm:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,#4FC8DD,rgba(79,200,221,0))}
+.sm:after{content:"";position:absolute;right:-40px;top:-40px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,200,221,.18),rgba(79,200,221,0) 70%)}
+.sm .n{font-size:9px;letter-spacing:.24em;color:#4FC8DD;opacity:.9}
+.sm .h{font-size:clamp(11px,1.26vw,13.6px);font-weight:700;letter-spacing:.03em;margin-top:3px}
+.sm .p{font-size:clamp(9.4px,1.02vw,11.4px);line-height:1.72;color:rgba(196,214,228,.8);margin-top:5px}
+.ans .frg-hint{display:block;margin-top:7px;font-style:normal;font-size:11px;letter-spacing:.08em;
+  color:#4FC8DD;border-top:1px dashed rgba(79,200,221,.28);padding-top:6px}
+.sm .p em{color:#7FE3F2;font-style:normal;font-weight:600}
+.sumFoot{flex:none;display:flex;justify-content:center;align-items:baseline;gap:clamp(14px,3vw,30px);
+  padding:16px 0 4px;font-size:10.5px;color:rgba(160,185,205,.72);letter-spacing:.1em}
+.sumFoot i{font-style:normal}
+.sumFoot b{color:#4FC8DD;font-size:clamp(13px,1.7vw,18px);font-weight:800;margin-right:5px;
+  text-shadow:0 0 18px rgba(79,200,221,.45)}
+.sumClose{flex:1;font-size:9.5px;color:rgba(150,176,196,.45);letter-spacing:.14em}
+
+/* ===== 航程轴 ===== */
+.sumBottom{flex:none;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:8px;padding:0 2px}
+.sumAxis{position:relative;flex:none;display:flex;justify-content:space-between;
+  align-items:flex-start;padding:2px 1.5% 0;margin-bottom:9px}
+.axLine{position:absolute;left:8%;right:8%;top:16px;height:1px;
+  background:linear-gradient(90deg,rgba(79,200,221,.12),rgba(79,200,221,.6) 22%,rgba(79,200,221,.6) 78%,rgba(79,200,221,.12))}
+.axNode{position:relative;z-index:2;flex:1;min-width:0;cursor:pointer;text-align:center;
+  background:none;border:0;padding:0;font-family:inherit}
+.axNode .st{width:30px;height:30px;margin:0 auto;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1px solid rgba(170,205,225,.32);background:rgba(4,12,18,.94);
+  transition:all .32s cubic-bezier(.2,.9,.3,1.3)}
+.axNode .st svg{width:15px;height:15px;overflow:visible}
+.axNode .st svg path{fill:none;stroke:rgba(206,230,244,.55);stroke-width:1.5;stroke-linejoin:round;
+  transition:all .32s}
+.axNode .lb{display:block;font-size:10px;letter-spacing:.06em;margin-top:7px;color:rgba(186,212,228,.72);
+  transition:color .25s;white-space:nowrap}
+.axNode .dt{display:block;font-size:8.5px;letter-spacing:.04em;margin-top:2px;
+  color:rgba(140,170,190,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axNode:hover .st{border-color:rgba(143,236,255,.6)}
+.axNode:hover .lb{color:#cdeefb}
+.axNode.on .st{transform:scale(1.16);border-color:rgba(190,246,255,.95);
+  box-shadow:0 0 18px rgba(79,200,221,.75),0 0 4px rgba(255,255,255,.5)}
+.axNode.on .st svg path{fill:url(#starGrad);stroke:#eaffff;stroke-width:1.1}
+.axNode.on .lb{color:#eafcff;font-weight:700}
+.axNode.on .dt{color:rgba(143,236,255,.8)}
+
+/* ===== 轴下科普详情 ===== */
+.sumDetail{position:relative;flex:none;min-height:150px;padding:13px 18px 12px;border-radius:12px;
+  text-align:left;background:linear-gradient(150deg,rgba(14,28,38,.9),rgba(6,13,20,.95));
+  border:1px solid rgba(79,200,221,.24);box-shadow:0 12px 34px rgba(0,0,0,.34)}
+.sumDetail:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,#4FC8DD,rgba(79,200,221,0))}
+.sumDetail.in{animation:din .42s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes din{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:baseline;gap:9px}
+.didx{font-size:10px;letter-spacing:.2em;color:#4FC8DD}
+.dtitle{font-size:clamp(12.5px,1.45vw,15.5px);font-weight:800;letter-spacing:.02em;color:#f0fbff}
+.dlead{margin-top:6px}
+.dlead p{margin:0 0 4px;font-size:clamp(9.4px,1.02vw,11.4px);line-height:1.78;
+  color:rgba(200,218,230,.84)}
+.dstats{display:flex;gap:clamp(14px,3vw,34px);margin-top:8px;padding-top:8px;
+  border-top:1px dashed rgba(79,200,221,.22)}
+.dstats i{font-style:normal;font-size:8.8px;letter-spacing:.06em;color:rgba(150,180,198,.72)}
+.dstats b{display:block;font-size:clamp(11.5px,1.4vw,15px);font-weight:800;color:#8FE4F4;
+  letter-spacing:.02em;margin-bottom:1px}
+
+/* ===== 关于 ===== */
+#about{z-index:50;background:radial-gradient(90% 80% at 50% 40%,#0b1620 0%,#04070a 78%);cursor:pointer}
+#about .box{max-width:660px;text-align:left;max-height:78vh;overflow:auto;padding:0 4px}
+#about h2{font-size:15px;letter-spacing:.14em;color:#4FC8DD;margin-bottom:16px;text-align:center}
+#about p{font-size:12.5px;line-height:2;color:rgba(206,220,232,.82);margin-bottom:12px}
+#about em{color:#4FC8DD;font-style:normal}
+#about b{color:#8FE4F4;font-weight:600;font-size:11.5px;letter-spacing:.12em;display:inline-block;margin-top:4px}
+#about .close{margin-top:10px;text-align:center;font-size:11px;color:rgba(150,176,196,.55);letter-spacing:.14em}
+
+/* ===== 矮屏（手机横屏） ===== */
+body.cardopen #top{opacity:0;pointer-events:none}
+body.cardopen #badges{opacity:0;pointer-events:none}
+@media (max-height:560px){
+  #top{padding-top:26px}
+  #top:before{height:66px}
+  #line{margin:0 38px}
+  #stops{margin:5px 38px 0}
+  #stops b{font-size:9px;letter-spacing:.08em}
+  #boat{height:24px}
+  #badges{top:62px;right:12px}
+  #card{padding-right:3%}
+  #mapcard{padding-right:3%}
+  #mapcard .mw{width:min(760px,80%)}
+  .mpanel{left:48%;bottom:15%;padding:1.9cqw 1.8cqw 1.5cqw}
+  .mcell{padding:.55cqw .8cqw}
+  .md{font-size:1.42cqw}
+  .mt{font-size:2.0cqw}
+  .ms{font-size:1.22cqw}
+  .mpill{right:5%;top:19.9%}
+  .cwrap{width:min(760px,80%);max-height:100%;padding:11px 15px 0;border-radius:13px}
+  .cav{width:42px;height:53px}
+  .cwho .cname{font-size:17px}
+  .cwho .crole{font-size:9.5px}
+  .cbadge{font-size:9.5px;padding:3px 9px}
+  .cplace{margin-top:7px;font-size:10.5px}
+  .clead{margin-top:5px;font-size:11.6px;line-height:1.6}
+  .dev{margin-top:7px;padding:7px 10px}
+  .dev .dn{font-size:9px}
+  .dev .dt{font-size:12.6px}
+  .dev .dd{font-size:10.6px;line-height:1.55;margin-top:3px}
+  .dev .ds{font-size:10.2px;margin-top:3px}
+  .ph{margin-top:6px;border-radius:9px}
+  .ph img{height:74px}
+  .ph .pt{font-size:8px;padding:2px 7px}
+  .ph .pz{font-size:8px;padding:2px 7px;right:6px;top:6px}
+  .phs{font-size:8px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cq{margin-top:8px;font-size:12.4px}
+  .opt{min-height:50px;padding:9px 12px;margin-top:6px;font-size:12.4px;border-radius:10px}
+  .opt .k{width:23px;height:23px;font-size:10.5px}
+  .ans{font-size:11.8px;line-height:1.78;padding:9px 11px;margin-top:7px}
+  #lb img{max-height:74vh}
+  #lbcap{font-size:10.5px}
+  .btnrow{margin-top:10px}
+  .btn{min-height:44px;font-size:12px}
+  #cover .cvbox{top:44%}
+  #cover .kick{font-size:9px;margin-bottom:8px}
+  #cover .cvplay{bottom:12%}
+  #cover .cvtip{font-size:10px}
+  #cover .cvfoot{font-size:9px;bottom:3.4%}
+  .sumHead{margin-bottom:8px}
+  .sumHead .k{font-size:8px;letter-spacing:.34em}
+  .sumHead h2{font-size:15px;margin-top:4px}
+  .sumHead .s{font-size:9px;margin-top:3px}
+  .sumGrid{gap:7px}
+  .sm{padding:7px 10px 8px 12px;border-radius:9px}
+  .sm .n{font-size:8px;letter-spacing:.18em}
+  .sm .h{font-size:10.5px;margin-top:2px}
+  .sm .p{font-size:8.8px;line-height:1.62;margin-top:3px}
+  .sumFoot{padding:7px 0 2px;font-size:8.8px;gap:16px}
+  .sumFoot b{font-size:12px;margin-right:3px}
+  .sumClose{font-size:8.5px}
+  #end .credits{font-size:8.5px;margin-top:12px;line-height:1.7}
+  #about .box{max-height:82vh}
+  #about h2{font-size:12px;margin-bottom:8px}
+  #about p{font-size:9.6px;line-height:1.72;margin-bottom:7px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9f7ff"/><stop offset="1" stop-color="#3FC0DA"/>
+  </linearGradient>
+</defs></svg>
+<div id="app">
+  <div id="frame">
+    <video id="v" src="assets/video.mp4" playsinline webkit-playsinline preload="auto"></video>
+    <audio id="bgm" src="assets/bgm.mp3" preload="auto"></audio>
+
+    <!-- 顶部进度：三段地点 -->
+    <div id="top" class="hide">
+      <div id="line">
+        <div id="fill"></div>
+        <img id="boat" src="assets/ship.png" alt="">
+      </div>
+      <div id="stops">
+        <b data-seg="0">雪龙号</b>
+        <b data-seg="1">中山站</b>
+      </div>
+    </div>
+
+    <div id="dim"></div>
+
+    <!-- 地图卡（最后一处交互，六格可点） -->
+    <div id="mapcard">
+      <div class="mw">
+        <img src="assets/card10.jpg" alt="">
+        <div class="mpanel">
+          <div class="mkick">航线回顾 · 点开任一节点</div>
+          <div class="mh">一条航线，三船接力</div>
+          <div class="mgrid" id="mgrid">
+            <button class="mcell" data-i="0"><span class="md">11.03</span><span class="mt">上海 启航</span><span class="ms">第 43 次南极考察队出发</span></button>
+            <button class="mcell" data-i="1"><span class="md">11.18</span><span class="mt">霍巴特 补给</span><span class="ms">进港补给，为西风带做准备</span></button>
+            <button class="mcell" data-i="2"><span class="md">途中</span><span class="mt">西风带</span><span class="ms">全程 6 次穿越</span></button>
+            <button class="mcell" data-i="3"><span class="md">12.01</span><span class="mt">普里兹湾 · 中山站</span><span class="ms">抵陆缘冰区，距站约 37 公里</span></button>
+            <button class="mcell" data-i="4"><span class="md">12.21 前</span><span class="mt">秦岭站 转场</span><span class="ms">第一阶段卸货结束后前往</span></button>
+            <button class="mcell" data-i="5"><span class="md">2027.04</span><span class="mt">返航</span><span class="ms">预计返回国内</span></button>
+          </div>
+          <button class="mgo" id="mgo">继续播放</button>
+        </div>
+        <div class="mimg" id="mimg">
+          <img id="mimgsrc" src="assets/node1.jpg" alt="">
+          <div class="mgrad"></div>
+          <button class="miback" id="mback">← 返回航线</button>
+          <div class="mitxt">
+            <div class="midd" id="mdd"></div>
+            <div class="mitt" id="mdt"></div>
+            <div class="miii" id="mdi"></div>
+          </div>
+          <button class="mibtn" id="mgo2">继续播放</button>
+        </div>
+        <div class="mpill">碎片 图 · 航线地图 已收下</div>
+      </div>
+    </div>
+
+    <!-- 人物交互卡 -->
+    <div id="card">
+      <div class="cwrap" id="cwrap">
+        <div class="chead">
+          <img class="cav" id="cav" src="assets/av1.jpg" alt="">
+          <div class="cwho">
+            <span class="crole" id="crole"></span>
+            <b class="cname" id="cname"></b><span class="cen" id="cen"></span>
+          </div>
+          <div class="cbadge" id="cbadge"></div>
+        </div>
+        <div class="cplace" id="cplace"></div>
+        <div class="clead" id="clead"></div>
+        <div class="dev" id="cdev">
+          <div class="dn">核心设备</div>
+          <div class="dt" id="cdt"></div>
+          <div class="dd" id="cdd"></div>
+          <div class="ds" id="cds"></div>
+        </div>
+        <div id="cph">
+          <div class="ph" id="cphbox">
+            <img id="cphimg" src="assets/photo1.jpg" alt="">
+            <span class="pt">实拍</span>
+            <span class="pz">点击放大 ⤢</span>
+            <div class="phs" id="cphcap"></div>
+          </div>
+        </div>
+        <div class="cq" id="ccq" style="display:none"><em>再深入一层</em><span id="cqtext"></span></div>
+        <div id="copts"></div>
+        <div id="cans"></div>
+        <div class="btnrow">
+          <button class="btn" id="cnext">继续追问 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ui">
+      <div id="pausemark"><i></i></div>
+    </div>
+    <div id="tap"></div>
+    <div id="badges">
+      <div class="bd" data-b="0"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></div>
+      <div class="bd" data-b="1"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></div>
+      <div class="bd" data-b="2"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></div>
+      <div class="bd" data-b="3"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></div>
+      <div id="bcount">0/4</div>
+    </div>
+    <div id="toast">
+      <div class="ti"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></div>
+      <div class="tt"><b>碎片 1/4 已收下</b><span>破冰艏 · 林哲 · 甲板作业</span></div>
+    </div>
+    <div id="info">i</div>
+
+    <!-- 封面 -->
+    <div id="cover" class="layer">
+      <img class="cv" src="assets/cover.jpg" alt="">
+      <div class="cvin"></div>
+      <div class="cvbox">
+        <div class="kick">第 43 次南极考察 · 第一人称</div>
+        <h1>登船雪龙</h1>
+        <div class="sub"><i></i>我在南极卸货现场</div>
+      </div>
+      <div class="cvplay">
+        <div id="play"><i></i></div>
+        <div class="cvtip">点击播放</div>
+      </div>
+      <div class="cvfoot">建议横屏观看 · 全长 1 分 45 秒 · 4 个交互节点<br><b style="color:#4FC8DD;font-weight:700">每完成一次交互点亮一颗星，片尾四颗星拼合成航程总结</b></div>
+    </div>
+
+    <div id="rotate" class="layer">
+      <img class="rv" src="assets/cover.jpg" alt="">
+      <div class="rvmask"></div>
+      <div class="rbox">
+        <div class="ico"></div>
+        <b>请横屏观看</b>
+        <span>本片为 16:9 横版</span>
+      </div>
+    </div>
+
+    <!-- 片尾 -->
+    <div id="end" class="layer hidden">
+      <div class="t">第 43 次南极科考</div>
+      <div class="s">冰原上没有路，是几百人一年一年接着走出来的</div>
+      <div id="frags">
+        <div class="fg" data-f="0"><i><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></i><b>破冰艏</b><span>林哲 · 甲板作业</span></div>
+        <div class="fg" data-f="1"><i><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></i><b>气象窗口</b><span>苏晓 · 天气研判</span></div>
+        <div class="fg" data-f="2"><i><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></i><b>越冬日记</b><span>老周 · 站区值守</span></div>
+        <div class="fg" data-f="3"><i><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></i><b>航线地图</b><span>全程 · 六段航程</span></div>
+      </div>
+      <div id="fstate">碎片 0/4</div>
+      <div class="sumEntry" id="sumentry">
+        <div>
+          <div class="se1">航程总结</div>
+          <div class="se2" id="se2">点亮四颗星，拼出这次科考的任务链</div>
+        </div>
+        <div class="se3" id="se3">还差 4 颗星</div>
+      </div>
+      <div class="btns">
+        <div class="btn2" id="again">再看一次</div>
+        <div class="btn2 ghost" id="aboutbtn">关于本片</div>
+      </div>
+      </div>
+
+    <!-- 航程总结 -->
+    <div id="summary" class="layer hidden">
+      <img class="sumbg" src="assets/photo2.jpg" alt="">
+      <div class="sglow"></div>
+      <div class="s43">43</div>
+      <div class="sumveil"></div>
+      <div class="sumWrap">
+        <div class="sumHead">
+          <div class="k">CHINARE 43 · 2026</div>
+          <h2>点亮四颗星，一次抵达</h2>
+          <div class="s">四次交互点亮四颗星　·　点击轴上的星，展开这一段科普</div>
+        </div>
+        <div class="sumAxis" id="sumAxis">
+          <div class="axLine"></div>
+          <button class="axNode on" data-a="0"><span class="st"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></span><span class="lb">破冰艏</span><span class="dt">上海 → 普里兹湾</span></button>
+          <button class="axNode" data-a="1"><span class="st"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></span><span class="lb">气象窗口</span><span class="dt">西风带 · 6 次穿越</span></button>
+          <button class="axNode" data-a="2"><span class="st"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></span><span class="lb">越冬日记</span><span class="dt">中山站 · 一整年</span></button>
+          <button class="axNode" data-a="3"><span class="st"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.16 6.72.86-4.94 4.62 1.26 6.66L12 17.4l-5.99 3.3 1.26-6.66L2.33 9.42l6.72-.86z"/></svg></span><span class="lb">航线地图</span><span class="dt">3.5 万海里 · 六段</span></button>
+        </div>
+        <div class="sumDetail" id="sumDetail"></div>
+                <div class="sumBottom">
+          <span class="sumClose">点击轴上的星切换　·　点击空白返回</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 关于 -->
+    <div id="about" class="layer hidden">
+      <div class="box">
+        <h2>关于本片</h2>
+        <p><em>人物说明</em>　片中的林哲、苏晓、老周均为虚构人物，用于第一人称叙事，不对应任何真实考察队员。画面由 AI 生成，情节为情景演绎；真实人物（如考察队领队、中山站站长）未在片中扮演或出镜。</p>
+        <p><em>事实依据</em>　船舶抵达时间与位置、卸货规模与周期、航线与航程、西风带特征、中山站环境与观测业务等数据，依据新华社、央视新闻 2026 年 11—12 月公开报道整理；“雪龙”号破冰能力、中山站空间物理观测设备依据央视、人民网及自然资源部公开报道。</p>
+        <p><em>关键数据</em>　12 月 1 日 7:40（北京时间 10:40）抵达普里兹湾，距中山站约 37 公里；海冰运输直线距离超过 40 公里；第一阶段卸货约 20 天、约 2000 吨、近 120 人，由“雪龙”号与“雪龙 2”号共同完成；11 月 3 日自上海出发，总航程约 3.5 万海里，6 次穿越西风带，2027 年 4 月返回。中山站连续白昼 54 天、连续黑夜 58 天，年平均气温约 −10℃，冬季极端最低约 −45℃，8 级以上大风年均 174 天。</p>
+        <p><em>图片来源</em>　片中所有实拍照片均取自公开发表的新闻报道，仅作背景说明，除按 16:9 裁切与压缩外未做修改。封面与三张人物头像由片中影像或 AI 生成，不属新闻图片。</p>
+        <p><b>人物卡·三张现场照片</b></p>
+        <p>①「雪龙」号在南极周边冰区破冰前行——环南极航行期间拍摄，凤凰网《研究员不惑之年三赴南极：穿越“魔鬼西风带”采集海水》报道配图，受访者供图；</p>
+        <p>②「雪龙」号停泊在中山站外围陆缘冰区——2026 年 12 月 1 日 7 时 40 分（船时）抵达普里兹湾、距中山站约 37 公里时无人机拍摄，新华社《第 43 次南极考察｜“雪龙”号抵达中山站陆缘冰区开始卸货》配图，新华社发（刘夫涛 摄）；</p>
+        <p>③中山站极光与激光雷达协同观测——2025 年极夜期间拍摄，新浪财经《中国科学家在南极“追光”》报道配图，受访者供图。</p>
+        <p><b>航线卡·六格地图</b></p>
+        <p>④11 月 3 日上海启航——自然资源部供图，新华社发；</p>
+        <p>⑤11 月 18 日霍巴特补给——新华社《“雪龙”号抵达澳大利亚霍巴特》配图，新华社发（龚兵 摄）；</p>
+        <p>⑥途中西风带——新华社资料图（朱基钗 摄），2015 年第 32 次南极考察期间拍摄；</p>
+        <p>⑦12 月 1 日普里兹湾·中山站——同②，新华社发（刘夫涛 摄）；</p>
+        <p>⑧秦岭站转场——中央广播电视总台（CMG）航拍画面；</p>
+        <p>⑨2027 年 4 月返航——央视新闻画面，为第 40 次南极考察“雪龙”号返航资料。</p>
+        <p>上述照片的拍摄者与版权归属以原报道标注为准；本片未取得单独授权，如用于正式发表，建议向原刊发媒体核实授权后再使用。</p>
+        <p><em>技术说明</em>　本片为可交互短视频新闻，视频在 4 个节点暂停并弹出信息卡。人物卡为两层：先由人物带看所处地点与一种核心设备，再进入其职责领域的专业追问。视频为 1280×720 网络播放版，源素材为 4K。</p>
+        <p><em>纠错与反馈</em>　如发现事实或数据错误，欢迎指正，我们会在后续版本中修订。</p>
+        <div class="close">点击任意处关闭</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="lb">
+  <img id="lbimg" src="assets/photo1.jpg" alt="">
+  <div id="lbcap"></div>
+  <div id="lbtip">点击任意处关闭</div>
+</div>
+
+<div id="preload" style="position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none" aria-hidden="true">
+  <img src="assets/av1.jpg" alt=""><img src="assets/av2.jpg" alt=""><img src="assets/av3.jpg" alt="">
+  <img src="assets/photo1.jpg" alt=""><img src="assets/photo2.jpg" alt=""><img src="assets/photo3.jpg" alt="">
+  <img src="assets/node1.jpg" alt=""><img src="assets/node2.jpg" alt=""><img src="assets/node3.jpg" alt=""><img src="assets/node5.jpg" alt=""><img src="assets/node6.jpg" alt="">
+</div>
+
+<script>
+(function(){
+  var v = document.getElementById('v');
+  var bgm = document.getElementById('bgm');
+  var BGM_DUR = 104.77;
+  var DUR = 104.77;
+
+  var dim = document.getElementById('dim');
+  var barFill = document.getElementById('fill');
+  var boat = document.getElementById('boat');
+  var stopEls = document.querySelectorAll('#stops b');
+  var topbar = document.getElementById('top');
+  var ui = document.getElementById('ui');
+  var tap = document.getElementById('tap');
+  var pausemark = document.getElementById('pausemark');
+  var cover = document.getElementById('cover');
+  var endL = document.getElementById('end');
+  var aboutL = document.getElementById('about');
+  var sumL = document.getElementById('summary');
+  var cardL = document.getElementById('card');
+  var wrap = document.getElementById('cwrap');
+  var mapL = document.getElementById('mapcard');
+
+  var SEG = [{s:0}, {s:64.85}];
+
+  var CUE = [
+    {t:17.20, id:'p1', badge:0},
+    {t:28.45, id:'p2', badge:1},
+    {t:77.05, id:'p3', badge:2},
+    {t:82.75, id:'map', badge:3}
+  ];
+
+  var SCENES = {
+    p1: {
+      name:'林哲', en:'LIN ZHE', role:'甲板作业组队员', av:'assets/av1.jpg', badge:'卸货手账',
+      place:'“雪龙”号 · 船艏',
+      lead:'上来，站到船艏。这一片钢，是我们在冰区里唯一能“说话”的东西。',
+      devName:'破冰艏与压载水调驳系统',
+      devDesc:'船艏底部是一段上翘的斜面。船头压上冰层，靠船体自重把冰压碎；再向艏部舱室注水加配重，倒舱后退，往复推进。',
+      devStat:'1.2 米冰（含 0.2 米雪）· 1.5 节连续破冰',
+      ph:'assets/photo1.jpg', pos:'50% 90%',
+      phc:'船艏俯瞰：前方是被压开的破冰航迹',
+      q:'冰区里最费时间、也最危险的冰情，是哪一种？',
+      opts:[
+        {k:'A', ok:true, t:'冰脊——两层冰挤在一起，厚度翻倍',
+         a:'浮冰相互挤压叠加会隆起成冰脊，厚度可达平整冰的两三倍。船艏压上去常常卡住，只能反复“压—退—冲”，有时干脆绕行。卸货期最耗时的就是这种冰。'},
+        {k:'B', t:'雪盖——雪把薄冰压沉，肉眼看不出来',
+         a:'雪盖确实麻烦：它掩盖冰缝和薄冰区，视觉判断基本失效，还会增加船体摩擦、让船走得更慢。但它更多是“看不清”的问题，船还能靠雷达和瞭望走；冰脊是“过不去”的问题，厚度翻倍，只能硬啃或绕路，时间和风险都压在它身上。'}
+      ]
+    },
+    p2: {
+      name:'苏晓', en:'SU XIAO', role:'随船气象导航员', av:'assets/av2.jpg', badge:'气象窗口',
+      place:'中山站外海 · 冰区边缘',
+      lead:'船停在哪里，不是船长一个人说了算，是天气说了算。',
+      devName:'船载气象雷达与探空系统',
+      devDesc:'每天定时释放探空气球，测高空风向风速、温湿度；配合船载天气雷达与卫星云图，算出未来几小时的可用窗口，再决定直升机和驳船哪天动。',
+      devStat:'每天定时探空 · 6 小时滚动窗口预报',
+      ph:'assets/photo2.jpg', pos:'50% 60%',
+      phc:'船泊在中山站外围陆缘冰区，距站约 37 公里',
+      q:'决定直升机能不能起飞的第一要素，是什么？',
+      opts:[
+        {k:'A', ok:true, t:'风——尤其是阵风和风切变',
+         a:'吊挂作业对侧风极其敏感，甲板风一过限值就不能起降；风切变会让吊在机腹下的货物摆起来，很容易碰到船体结构。所以每天第一份要报的数就是风。'},
+        {k:'B', t:'能见度——白化天气里看不见地平线',
+         a:'能见度当然也卡人：白化天气下天地一色，飞行员失去姿态参照，遇上就只能整天空等。但白化天气本身是风与降雪、低云一起造成的，气象上要先看风场和天气系统，才能提前几小时预判——所以拿来做决策的第一判据是风，不是能见度。'}
+      ]
+    },
+    p3: {
+      name:'老周', en:'LAO ZHOU', role:'中山站越冬队员', av:'assets/av3.jpg', badge:'越冬日记',
+      place:'中山站 · 空间物理观测栋',
+      lead:'外面零下三四十度，这栋楼里的仪器一年不停。',
+      devName:'极光全天空成像仪与极光光谱仪',
+      devDesc:'楼顶的全天空成像仪用鱼眼镜头拍下整个天穹；光谱仪把极光按波长拆开，反推沉降粒子的能量。2025 年 5 月，我国科研人员据此首次提出“极光涟漪”概念。',
+      devStat:'连续白昼 54 天 · 连续黑夜 58 天 · 年均 −10℃',
+      ph:'assets/photo3.jpg', pos:'50% 62%',
+      phc:'极夜里的极光，与探测设备的激光光柱',
+      q:'极夜 58 天里，观测靠什么保证不断？',
+      opts:[
+        {k:'A', ok:true, t:'设备自动采集，人负责维护和判读',
+         a:'成像仪、磁力计这些设备是自动连续记录的，数据经卫星回传国内。越冬队员要做的是定期巡检、换件、校准，保证它“别停”。'},
+        {k:'B', t:'靠人轮班盯着，仪器不能长时间无人',
+         a:'人确实得管：换件、校准、判读都离不开人。但极夜里连楼门都不一定出得去，风速和体感温度到了限值就不许外出，靠人熬夜盯屏撑 58 天不现实。真正保证“不断”的是自动连续采集，人是定期维护和事后判读。'}
+      ]
+    }
+  };
+
+  var done = {};
+  var paused = false;
+  var started = false;
+  var dimming = null;
+  var curScene = null;
+  var curBadge = 0;
+  var tries = 0;
+
+  function segIndex(t){
+    for(var i=SEG.length-1;i>=1;i--){
+      if(t >= SEG[i].s) return i;
+    }
+    return 0;
+  }
+  function updateTop(t){
+    var p = Math.max(0, Math.min(1, t / DUR));
+    var pc = (p * 100).toFixed(2) + '%';
+    barFill.style.width = pc;
+    boat.style.left = pc;
+    var si = segIndex(t);
+    for(var i=0;i<stopEls.length;i++){
+      stopEls[i].classList.toggle('on', i === si);
+    }
+  }
+  (function(){
+    for(var i=0;i<stopEls.length;i++){
+      stopEls[i].style.left = (SEG[i].s / DUR * 100).toFixed(2) + '%';
+    }
+  })();
+
+  function setText(id, txt){ document.getElementById(id).textContent = txt; }
+
+  function openLB(ph, cap){
+    var im = document.getElementById('lbimg');
+    im.src = ph;
+    document.getElementById('lbcap').innerHTML = '实拍 · ' + cap;
+    var lb = document.getElementById('lb');
+    lb.classList.add('on');
+  }
+  document.getElementById('lb').onclick = function(){
+    this.classList.remove('on');
+  };
+  document.getElementById('cphbox').onclick = function(){
+    var s = SCENES[curScene];
+    if(s) openLB(s.ph, s.phc);
+  };
+
+  function openScene(id){
+    var s = SCENES[id];
+    curScene = id;
+    document.getElementById('cav').src = s.av;
+    setText('crole', s.role);
+    setText('cname', s.name);
+    setText('cen', s.en);
+    setText('cbadge', '◆ ' + s.badge);
+    setText('cplace', s.place);
+    setText('clead', s.lead);
+    setText('cdt', s.devName);
+    setText('cdd', s.devDesc);
+    setText('cds', s.devStat);
+    document.getElementById('cphimg').src = s.ph;
+    document.getElementById('cphimg').style.objectPosition = s.pos || '50% 50%';
+    setText('cphcap', s.phc);
+    document.getElementById('cph').style.display = '';
+    document.getElementById('cdev').style.display = '';
+    document.getElementById('ccq').style.display = 'none';
+    document.getElementById('copts').innerHTML = '';
+    document.getElementById('cans').innerHTML = '';
+    var nx = document.getElementById('cnext');
+    nx.textContent = '继续追问 →';
+    nx.classList.remove('off');
+    nx.onclick = function(){ openQuestion(); };
+    showCardLayer();
+  }
+
+  function openQuestion(){
+    var s = SCENES[curScene];
+    tries = 0;
+    document.getElementById('cdev').style.display = 'none';
+    document.getElementById('cph').style.display = 'none';
+    setText('cplace', s.place + ' · 专业追问');
+    setText('clead', '');
+    document.getElementById('ccq').style.display = '';
+    setText('cqtext', s.q);
+    var em = document.querySelector('#ccq em');
+    if(em) em.textContent = '再深入一层 · 答对才继续';
+    document.getElementById('cans').innerHTML = '';
+    renderOptions(s);
+    var nx = document.getElementById('cnext');
+    nx.textContent = '选择一个答案 →';
+    nx.classList.add('off');
+    nx.onclick = null;
+  }
+
+  function renderOptions(s){
+    var box = document.getElementById('copts');
+    box.innerHTML = '';
+    box.classList.remove('picked-only');
+    s.opts.forEach(function(o){
+      var d = document.createElement('div');
+      d.className = 'opt';
+      d.innerHTML = '<span class="k">' + o.k + '</span><span>' + o.t + '</span><span class="ar">›</span>';
+      d.onclick = function(){ pickOption(o, d); };
+      box.appendChild(d);
+    });
+  }
+
+  function resetOptions(){
+    var s = SCENES[curScene];
+    document.getElementById('cans').innerHTML = '';
+    renderOptions(s);
+    if(tries >= 2){ revealAnswer(); }
+    var nx = document.getElementById('cnext');
+    nx.textContent = '选择一个答案 →';
+    nx.classList.add('off');
+    nx.onclick = null;
+  }
+
+  function revealAnswer(){
+    var s = SCENES[curScene];
+    var box = document.getElementById('copts');
+    for(var i=0;i<box.children.length;i++){
+      if(s.opts[i] && s.opts[i].ok) box.children[i].classList.add('hint');
+    }
+  }
+
+  function pickOption(o, el){
+    var box = document.getElementById('copts');
+    var host = document.getElementById('cans');
+    var nx = document.getElementById('cnext');
+    var ans = document.createElement('div');
+    ans.className = 'ans';
+
+    if(o.ok){
+      Array.prototype.forEach.call(box.children, function(c){ if(c!==el) c.classList.add('dim'); });
+      el.classList.remove('dim');
+      el.classList.add('picked');
+      box.classList.add('picked-only');
+      ans.classList.add('good');
+      ans.innerHTML = '<b>✓ 答对了　</b>' + o.a;
+      host.innerHTML = '';
+      host.appendChild(ans);
+      nx.textContent = '继续播放 →';
+      nx.classList.remove('off');
+      nx.onclick = function(){ resume(); };
+      lightingBadge(curBadge);
+      if(FRAG[curBadge]){
+        var fh = document.createElement('i');
+        fh.className = 'frg-hint';
+        fh.textContent = '★ 碎片「' + FRAG[curBadge].n + '」已收下　' + gotCount() + '/4';
+        ans.appendChild(fh);
+      }
+    } else {
+      tries++;
+      el.classList.add('wrong');
+      ans.classList.add('bad');
+      ans.innerHTML = '<b>✗ 差一点　</b>' + o.a;
+      host.innerHTML = '';
+      host.appendChild(ans);
+      if(tries >= 2){
+        revealAnswer();
+        nx.textContent = '已标出正解，再选一次';
+      } else {
+        nx.textContent = '再选一次';
+      }
+      nx.classList.remove('off');
+      nx.onclick = function(){ resetOptions(); };
+    }
+    setTimeout(function(){
+      try{ ans.scrollIntoView({block:'nearest'}); }catch(e){ wrap.scrollTop = wrap.scrollHeight; }
+    }, 60);
+  }
+
+  function showCardLayer(){
+    cardL.classList.add('show');
+    document.body.classList.add('cardopen');
+    wrap.classList.remove('in');
+    void wrap.offsetWidth;
+    wrap.classList.add('in');
+    wrap.scrollTop = 0;
+  }
+  function hideCardLayer(){
+    cardL.classList.remove('show');
+    document.body.classList.remove('cardopen');
+    wrap.classList.remove('in');
+    mapL.classList.remove('show');
+    if(typeof resetMap === 'function') resetMap();
+    flushToast();
+  }
+
+  var FRAG = [
+    {n:'破冰艏', d:'林哲 · 甲板作业'},
+    {n:'气象窗口', d:'苏晓 · 天气研判'},
+    {n:'越冬日记', d:'老周 · 站区值守'},
+    {n:'航线地图', d:'全程 · 六段航程'}
+  ];
+  var got = {};
+  var toastT = null;
+  var pendingToast = null;
+
+  function gotCount(){ return Object.keys(got).length; }
+
+  function flushToast(){
+    if(!pendingToast) return;
+    var p = pendingToast;
+    pendingToast = null;
+    setTimeout(function(){ showToast(p.i, p.n); }, 240);
+  }
+
+  function showToast(i, n){
+    var t = document.getElementById('toast');
+    t.querySelector('.tt b').textContent = n >= 4 ? '四颗星已点亮' : '点亮第 ' + n + ' 颗星';
+    t.querySelector('.tt span').textContent = '碎片「' + FRAG[i].n + '」· ' + FRAG[i].d;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ t.classList.remove('on'); }, n >= 4 ? 3400 : 2600);
+  }
+
+  function lightingBadge(i){
+    if(got[i]) return;
+    got[i] = 1;
+    var b = document.querySelector('.bd[data-b="'+i+'"]');
+    if(b){ b.classList.add('on'); void b.offsetWidth; b.classList.add('pop'); }
+    document.getElementById('bcount').textContent = gotCount() + '/4';
+    if(document.body.classList.contains('cardopen')){ pendingToast = {i:i, n:gotCount()}; }
+    else { showToast(i, gotCount()); }
+  }
+
+  function pauseForCard(cue){
+    paused = true;
+    v.pause();
+    try{
+      bgm.currentTime = (v.currentTime % BGM_DUR);
+      bgm.volume = 1;
+      var bp = bgm.play();
+      if(bp && bp.catch) bp.catch(function(){});
+    }catch(e){}
+    dim.classList.add('on');
+    if(cue.id === 'map'){ mapL.classList.add('show'); document.body.classList.add('cardopen'); lightingBadge(cue.badge); }
+    else { curBadge = cue.badge; openScene(cue.id); }
+    markUI(true);
+  }
+
+  function resume(){
+    paused = false;
+    try{ bgm.pause(); }catch(e){}
+    hideCardLayer();
+    dim.classList.remove('on');
+    dimming = null;
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+    setTimeout(function(){ if(!paused) ui.classList.add('hide'); }, 2200);
+  }
+
+  function markUI(show){ if(show) ui.classList.remove('hide'); }
+
+  /* ===== 地图卡：六个节点可点，点开是这一段航线的实拍图与说明 ===== */
+  var MNODES = [
+    {d:'11.03', t:'上海 启航', img:'assets/node1.jpg', pos:'50% 50%',
+     x:'中国第 43 次南极考察队从上海出发，队员来自 <b>100 多家单位、600 余名</b>科考与保障人员。全程约 <b>3.5 万海里</b>，计划 2027 年 4 月返回。'},
+    {d:'11.18', t:'霍巴特 补给', img:'assets/node2.jpg', pos:'50% 55%',
+     x:'<b>11 月 18 日 12 时 30 分</b>抵达澳大利亚霍巴特港，船上搭载 128 名队员和约 3000 吨货物。靠港 3 天，30 余名队员登船、物资补给、设备维护——为进入西风带做准备。'},
+    {d:'途中', t:'西风带', img:'assets/node3.jpg', pos:'50% 50%',
+     x:'南纬 40°—60° 之间的西风带，被称为进入南极的"鬼门关"。本航次全程 <b>6 次穿越</b>，横涌来时船会持续左右摇摆。'},
+    {d:'12.01', t:'普里兹湾 · 中山站', img:'assets/photo2.jpg', pos:'50% 60%',
+     x:'12 月 1 日船时 7:40 抵达，<b>距中山站约 37 公里</b>，停泊陆缘冰区开始卸货。第一阶段卸货约 20 天、约 2000 吨，近 120 人参与，海冰运输直线距离超 40 公里。'},
+    {d:'12.21 前', t:'秦岭站 转场', img:'assets/node5.jpg', pos:'50% 50%',
+     x:'第一阶段卸货结束后，船继续转场秦岭站。秦岭站是我国第五个南极考察站、第三个常年站，本航次任务之一就是完成它的现场建设收尾与验收。'},
+    {d:'2027.04', t:'返航', img:'assets/node6.jpg', pos:'50% 50%',
+     x:'预计 <b>2027 年 4 月</b>返回国内。从上海出发到回到码头，这一趟要跨越南极的整个夏、秋两季。'}
+  ];
+  var mgrid  = document.getElementById('mgrid');
+  var mimgL  = document.getElementById('mimg');
+  var mimgS  = document.getElementById('mimgsrc');
+  var mdd    = document.getElementById('mdd');
+  var mdt    = document.getElementById('mdt');
+  var mdi    = document.getElementById('mdi');
+
+  function openNode(i){
+    var a = MNODES[i]; if(!a) return;
+    mimgS.src = a.img;
+    mimgS.style.objectPosition = a.pos || '50% 50%';
+    mdd.textContent = a.d; mdt.textContent = a.t; mdi.innerHTML = a.x;
+    var cs = mgrid.querySelectorAll('.mcell');
+    for(var k=0;k<cs.length;k++) cs[k].classList.toggle('on', k === i);
+    mimgL.classList.add('on');
+  }
+  function closeNode(){ mimgL.classList.remove('on'); }
+  function resetMap(){
+    closeNode();
+    var cs = mgrid.querySelectorAll('.mcell');
+    for(var k=0;k<cs.length;k++) cs[k].classList.remove('on');
+  }
+
+  mapL.addEventListener('click', function(ev){
+    var t = ev.target;
+    var cell = t.closest ? t.closest('.mcell') : null;
+    if(cell){ openNode(+cell.getAttribute('data-i')); return; }
+    if(t.closest && t.closest('#mback')){ closeNode(); return; }
+    if(t.closest && (t.closest('#mgo') || t.closest('#mgo2'))){ resume(); return; }
+    if(t.closest && t.closest('#mimg')){ return; }
+    resume();
+  });
+
+  function checkFrame(){
+    var t = v.currentTime;
+    if(started) updateTop(t);
+    if(!paused && started && !v.ended){
+      var cue = null;
+      for(var i=0;i<CUE.length;i++){
+        if(!done[i] && t >= CUE[i].t){ cue = CUE[i]; cue._i = i; break; }
+      }
+      if(cue){
+        done[cue._i] = true;
+        pauseForCard(cue);
+      } else {
+        var pre = null;
+        for(var j=0;j<CUE.length;j++){
+          if(!done[j] && t < CUE[j].t && CUE[j].t - t <= 0.32){ pre = j; break; }
+        }
+        if(pre !== null){ dim.classList.add('on'); dimming = pre; }
+        else if(dimming !== null){ dim.classList.remove('on'); dimming = null; }
+      }
+    }
+  }
+  function loop(){ checkFrame(); requestAnimationFrame(loop); }
+  loop();
+  setInterval(checkFrame, 220);
+
+  cover.addEventListener('click', function(){
+    cover.classList.add('hidden');
+    started = true;
+    topbar.classList.remove('hide');
+    try{
+      bgm.volume = 0;
+      var ub = bgm.play();
+      if(ub && ub.then){
+        ub.then(function(){ bgm.pause(); bgm.currentTime = 0; bgm.volume = 1; })
+          .catch(function(){ bgm.volume = 1; });
+      } else { bgm.pause(); bgm.currentTime = 0; bgm.volume = 1; }
+    }catch(e){}
+    var p = v.play();
+    if(p && p.catch) p.catch(function(){});
+    setTimeout(function(){ if(!paused) ui.classList.add('hide'); }, 2600);
+  });
+
+  var hideTimer = null;
+  tap.addEventListener('click', function(){
+    if(paused) return;
+    if(v.paused){
+      var p = v.play(); if(p && p.catch) p.catch(function(){});
+      pausemark.classList.remove('on');
+    } else {
+      v.pause();
+      pausemark.classList.add('on');
+      setTimeout(function(){ pausemark.classList.remove('on'); }, 760);
+    }
+    ui.classList.remove('hide');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){ if(!paused) ui.classList.add('hide'); }, 2600);
+  });
+
+  function fitSummary(){
+    var w = document.querySelector('#summary .sumWrap');
+    w.style.transform = 'none';
+    var availH = sumL.clientHeight * 0.985;
+    var availW = sumL.clientWidth * 0.985;
+    var h = w.offsetHeight, wd = w.offsetWidth;
+    var s = Math.min(1, availH / (h || 1), availW / (wd || 1));
+    if(s < 0.995) w.style.transform = 'scale(' + s.toFixed(3) + ')';
+  }
+
+  function openSummary(){
+    var w = document.querySelector('#summary .sumWrap');
+    w.classList.remove('in'); void w.offsetWidth;
+    Array.prototype.forEach.call(document.querySelectorAll('#summary .sm'), function(c){ c.classList.remove('flip'); });
+    selectAxis(0);
+    endL.classList.add('hidden');
+    sumL.classList.remove('hidden');
+    setTimeout(function(){ w.classList.add('in'); fitSummary(); }, 30);
+  }
+
+  function prepEnd(){
+    var n = gotCount();
+    Array.prototype.forEach.call(document.querySelectorAll('#frags .fg'), function(f){
+      f.classList.toggle('got', !!got[f.getAttribute('data-f')]);
+    });
+    var st = document.getElementById('fstate');
+    var entry = document.getElementById('sumentry');
+    var frags = document.getElementById('frags');
+    var se2 = document.getElementById('se2');
+    var se3 = document.getElementById('se3');
+    entry.classList.remove('ready','locked','shake');
+    frags.classList.remove('merge');
+    if(n >= 4){
+      st.textContent = '四颗星已点亮　航程档案拼合完成';
+      st.classList.add('ready');
+      se2.textContent = '四颗星拼成一条完整任务链';
+      se3.textContent = '拼合中…';
+      setTimeout(function(){
+        frags.classList.add('merge');
+        entry.classList.add('ready');
+        se3.textContent = '点击查看 →';
+      }, 700);
+    } else {
+      st.classList.remove('ready');
+      st.textContent = '碎片 ' + n + '/4　还差 ' + (4 - n) + ' 颗星';
+      se2.textContent = '点亮四颗星，拼出这次科考的任务链';
+      se3.textContent = '还差 ' + (4 - n) + ' 颗星';
+      entry.classList.add('locked');
+    }
+  }
+
+  v.addEventListener('ended', function(){
+    endL.classList.remove('hidden');
+    topbar.classList.remove('hide');
+    updateTop(DUR);
+    ui.classList.remove('hide');
+    prepEnd();
+  });
+
+  document.getElementById('again').addEventListener('click', function(){
+    endL.classList.add('hidden');
+    sumL.classList.add('hidden');
+    got = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.bd'), function(b){
+      b.classList.remove('on','pop');
+    });
+    document.getElementById('bcount').textContent = '0/4';
+    document.getElementById('toast').classList.remove('on');
+    done = {};
+    paused = false;
+    hideCardLayer();
+    dim.classList.remove('on');
+    v.currentTime = 0;
+    try{ bgm.pause(); bgm.currentTime = 0; }catch(e){}
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+  });
+
+  document.getElementById('sumentry').addEventListener('click', function(){
+    var entry = this;
+    if(gotCount() < 4){
+      entry.classList.add('shake');
+      setTimeout(function(){ entry.classList.remove('shake'); }, 520);
+      return;
+    }
+    openSummary();
+  });
+  sumL.addEventListener('click', function(){
+    sumL.classList.add('hidden');
+    document.querySelector('#summary .sumWrap').classList.remove('in');
+    endL.classList.remove('hidden');
+  });
+
+  /* 总结页：航程轴 + 科普详情 */
+  var AX = [
+    {nm:'破冰艏', t:'破冰船怎么把 2000 吨货送上冰盖',
+     lead:['“雪龙”号是 B1 级破冰船：能以 1.5 节连续破 1.2 米厚的冰（含 0.2 米雪），约合每小时 2.8 公里，比散步还慢。',
+           '破冰不靠“撞”。船艏骑上冰面，靠自重把冰压断；前后压载水来回调驳，让船头抬起、压下去，一遍遍“压—退—冲”。碰上海冰挤压成的冰脊，厚度可达平整冰的两三倍，一小时只前进几百米是常态。',
+           '12 月 1 日 7:40（北京 10:40）抵达普里兹湾，距中山站约 37 公里。船停在陆缘冰外，剩下的 37 公里交给直升机、驳船和雪地车。'],
+     st:[['1.2 米','连续破冰厚度'],['2000 吨','首批卸货量'],['37 公里','船到站距离']]},
+    {nm:'气象窗口', t:'为什么南极作业一定要“等天气”',
+     lead:['南纬 45°—60° 几乎全是海面，没有陆地挡风，西风绕地球一整圈越吹越猛，船员叫它“咆哮四十度、狂暴五十度、尖叫六十度”。本航次要穿越 6 次。',
+           '中山站 8 级以上大风年均 174 天，极大风速 43.6 米/秒，接近 160 公里/小时——这个风里，直升机吊着的货随时可能被吹偏。',
+           '所以卸货看的是“窗口”：风、能见度、海冰稳定性同时达标才开工，通常只有几个小时。海陆空同时铺开，就是在抢这几个小时。'],
+     st:[['6 次','穿越西风带'],['174 天','年均 8 级大风'],['43.6 米/秒','极大风速']]},
+    {nm:'越冬日记', t:'极夜里，观测靠什么不停',
+     lead:['中山站在南纬 69° 附近，一年里连续白昼 54 天、连续黑夜 58 天：太阳整天不落，或者整天不出。',
+           '极夜里最亮时也只有暮光。极光全天空成像仪、光谱仪按程序自动采集，队员按点巡检、除霜、换片，数据经卫星链路持续回传国内。',
+           '年均气温约 −10℃，冬季极端最低约 −45℃，比家用冷冻室还低 27℃。2025 年 5 月，我国科研人员正是用中山站的极光全天空数据，首次提出“极光涟漪”概念。'],
+     st:[['54 / 58 天','连续白昼 / 黑夜'],['−45℃','冬季极端低温'],['1 个','新概念“极光涟漪”']]},
+    {nm:'航线地图', t:'3.5 万海里，是一条怎样的航线',
+     lead:['11 月 3 日自上海启航，穿西风带抵达中山站，第一阶段卸货后转场秦岭站，计划 2027 年 4 月返航。总航程约 3.5 万海里，约 6.5 万公里，绕赤道 1.6 圈。',
+           '“雪龙 2”号预计 12 月 11 日抵达，两船会合后展开后续作业；本航次 100 多家单位、600 余名队员参与。',
+           '南极没有常住居民，只有考察站。我国已建成 5 个：长城站（1985）、中山站（1989）、昆仑站（2009）、泰山站（2014）、秦岭站（2024，第 5 个站、第 3 个常年站）。'],
+     st:[['3.5 万海里','总航程'],['5 个','我国南极考察站'],['600+ 人','本航次队员']]}
+  ];
+  var axNodes = document.querySelectorAll('#sumAxis .axNode');
+  var sumDetail = document.getElementById('sumDetail');
+
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+  function renderDetail(i){
+    var a = AX[i];
+    var html = '<div class="dhead"><span class="didx">' + pad2(i + 1) + '</span>' +
+               '<span class="dtitle">' + a.t + '</span></div><div class="dlead">';
+    for(var k = 0; k < a.lead.length; k++){ html += '<p>' + a.lead[k] + '</p>'; }
+    html += '</div><div class="dstats">';
+    for(var j = 0; j < a.st.length; j++){
+      html += '<i><b>' + a.st[j][0] + '</b>' + a.st[j][1] + '</i>';
+    }
+    html += '</div>';
+    sumDetail.innerHTML = html;
+    sumDetail.classList.remove('in'); void sumDetail.offsetWidth;
+    sumDetail.classList.add('in');
+  }
+
+  function selectAxis(i){
+    Array.prototype.forEach.call(axNodes, function(n, k){ n.classList.toggle('on', k === i); });
+    renderDetail(i);
+    setTimeout(fitSummary, 40);
+  }
+
+  Array.prototype.forEach.call(axNodes, function(n, i){
+    n.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      selectAxis(i);
+    });
+  });
+
+  selectAxis(0);
+
+  window.addEventListener('resize', function(){
+    if(!sumL.classList.contains('hidden')) fitSummary();
+  });
+
+  document.getElementById('aboutbtn').addEventListener('click', function(){
+    aboutL.classList.remove('hidden');
+  });
+  document.getElementById('info').addEventListener('click', function(ev){
+    ev.stopPropagation();
+    aboutL.classList.remove('hidden');
+  });
+  aboutL.addEventListener('click', function(){ aboutL.classList.add('hidden'); });
+
+  v.addEventListener('error', function(){ console.warn('video load error'); });
+  v.addEventListener('seeked', function(){ if(started) updateTop(v.currentTime); });
+  v.addEventListener('timeupdate', function(){ if(started && paused) updateTop(v.currentTime); });
+
+  /* 调试入口：?card=p1&step=2 / ?t=17.2 / ?view=summary|end */
+  (function(){
+    var q = new URLSearchParams(location.search);
+    if(q.get('got')){
+      var g = parseInt(q.get('got'), 10) || 0;
+      for(var k=0;k<g;k++){ lightingBadge(k); }
+      document.getElementById('toast').classList.remove('on');
+    }
+    if(q.get('view') === 'summary'){
+      cover.classList.add('hidden');
+      if(q.get('got')){ for(var k3=0;k3<4;k3++){ got[k3]=1; } }
+      openSummary(); return;
+    }
+    if(q.get('view') === 'end'){
+      cover.classList.add('hidden'); endL.classList.remove('hidden'); prepEnd(); return;
+    }
+    if(q.get('view') === 'about'){
+      cover.classList.add('hidden'); aboutL.classList.remove('hidden'); return;
+    }
+    if(q.get('card')){
+      cover.classList.add('hidden'); started = true; paused = true;
+      topbar.classList.remove('hide');
+      dim.classList.add('on');
+      updateTop(parseFloat(q.get('tsec') || '20'));
+      var cid = q.get('card');
+      if(cid === 'map'){ mapL.classList.add('show'); }
+      else {
+        openScene(cid);
+        if(q.get('step') === '2'){ openQuestion(); }
+      }
+      return;
+    }
+    if(q.get('t')){
+      cover.classList.add('hidden'); started = true;
+      topbar.classList.remove('hide');
+      var tt = parseFloat(q.get('t'));
+      for(var i=0;i<CUE.length;i++){ if(CUE[i].t < tt) done[i] = true; }
+      updateTop(tt);
+      v.currentTime = tt;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
