@@ -170,3 +170,30 @@ body:has(dialog[open]) #exitGuide{display:none}
 @keyframes doorSpark{0%,100%{transform:scale(.93)}50%{transform:scale(1.07)}}
 @media(max-width:639px){#exitGuide{width:46px;height:46px}#exitGuide .prize{width:29px;height:29px}#exitGuide .pointer{width:17px;transform:rotate(var(--point)) translateY(20px)}}
 @media(prefers-reduced-motion:reduce){#exitGuide span{animation:none}}
+
+dialog.readingBook{width:min(870px,94vw);color:#3d3223;background:#6c311e;box-shadow:inset 0 0 0 3px #552516,0 14px 54px #1b0c0699;border-radius:17px}
+.readingBook .bar{background:#6c311e;color:#fff1ce;padding:6px 20px;font-weight:500;letter-spacing:.14em}
+dialog.readingBook .bar b{color:#ffe9bd;font:600 15px system-ui}.readingBook .bar button{background:#ffffff18;color:#ffebbe;width:34px;height:34px}
+.readingBook article{padding:0 16px}
+.openPages{display:grid;grid-template-columns:38% 62%;background:#f7ebd0;border-radius:8px;box-shadow:0 3px #b6a07d,0 5px #f4e4b8,0 7px #b6a07d;min-height:min(432px,57dvh);font-family:Georgia,'Songti SC',SimSun,serif}
+.bookCover,.bookPage{display:flex;flex-direction:column;justify-content:safe center;padding:clamp(22px,3vw,43px)}
+.bookCover{text-align:center;align-items:center;background:linear-gradient(90deg,#f5e6c8 85%,#e5d2aa 98%,#b19970);border-radius:8px 0 0 8px;position:relative}
+.bookCover:before{content:'';position:absolute;top:0;right:14%;background:#a04628;width:19px;height:42px;clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)}
+.bookCover small{letter-spacing:.06em;color:#73664e;font:600 13px/1.6 system-ui;margin:13px 0}
+.bookCover h2{font:700 clamp(22px,2vw,29px)/1.5 Georgia,'Songti SC',SimSun,serif;text-wrap:balance;color:#384734}
+.bookCover i{margin:13px 0;color:#ac7130}
+.bookCover a{font:600 13px/2 system-ui;color:#804729;border-bottom:1px solid #85573470}
+.bookPage{overflow:auto;max-height:61dvh;cursor:pointer;transform-origin:left;background:linear-gradient(90deg,#cbb790,#fbf3dd 7%,#fff9e9);border-radius:0 8px 8px 0}
+.readingBook .bookPage p{font:normal 18px/1.98 Georgia,'Songti SC','Microsoft YaHei',serif;margin:6px 0;letter-spacing:.03em}
+.readingBook footer{display:flex;color:#fff2d3;align-items:center;justify-content:center;gap:16px;padding:19px 0 13px}
+.readingBook footer button{font-size:21px;background:#ffffff18;border-radius:50%;width:38px;height:38px;color:inherit}
+.readingBook footer button:disabled{opacity:.44;cursor:default}
+.readingBook footer small{margin:0;color:#ffebc6;font-size:13px}
+.readingBook footer .returnBook{border-radius:22px;font-size:14px;width:auto;padding:0 16px;background:#ffe5ad;color:#603120}
+@media(max-width:680px),(max-height:540px){
+ .readingBook article{padding:0 9px}.openPages{display:flex;flex-direction:column;min-height:0}
+ .bookCover{background:#f7ebd0;border-radius:8px 8px 0 0;padding:16px 26px 8px}.bookCover h2{font-size:19px;line-height:1.38}.bookCover small{margin:0 0 4px;font-size:11px}.bookCover i{display:none}.bookCover:before{right:14px;width:14px;height:27px}
+ .bookPage{background:linear-gradient(#eadcbf,#fff7e5 9%);border-radius:0 0 8px 8px;padding:12px 22px;height:clamp(168px,43dvh,420px)}
+ .readingBook .bookPage p{font-size:16px;line-height:1.83}.readingBook footer{gap:10px}
+}
+

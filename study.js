@@ -99,7 +99,7 @@ function study(T,K,scene,place,refresh,sun){
  panel(win,lightMap('outside'),0,.005,.098,6.31,5.51);
  for(let i=-2;i<=2;i++)box(win,wood,i*1.59,0,.16,i%2?.075:.12,5.66,.13);
  for(let j of [-1,0,1])rail(win,wood,0,j*2.81,.161,6.55,.126,.134);
- rail(win,oak,0,-2.892,.24,6.97,.153,.68);
+ rail(win,oak,0,-2.892,.24,6.97,.153,.373);
  for(let j=0;j<15;j++)rail(win,j%3?wood:oak,0,2.66-j*.139,.346,6.36,.061,.242,.012).rotation.x=.29;
  for(let x of [-2.31,-.68,.68,2.31])C(win,bronze,x,1.68,.416,.012,2.11);
  rail(win,trim,0,2.9,.65,7.34,.22,.24);
@@ -161,18 +161,79 @@ function study(T,K,scene,place,refresh,sun){
   }
   g.computeVertexNormals();M(p,g,fabric(0xfff9ea,id,.28,{emissive:0x241911,emissiveIntensity:.49}),x,y,z+.081)
  }
+ // Movable fronts sit on real hinges or runners. Tops, backs and sides stay fixed.
+ let fitting=200;
+ function movable(o,name,type,move){
+  const id=fitting++;
+  tag(o,id,name,type==='drawer'?'点击或拖动拉开':'点击或拖动打开',move,type);
+  extras[id].progress=0
+ }
+ function drawer(p,x,y,z,w,h,depth,name,index){
+  const d=G(p,x,y,z);
+  rail(d,index===2?wood:trim,0,0,0,w,h,.088,.022);
+  if(w>2)B(d,gold,0,.01,.077,.31,.05,.072);
+  else E(d,gold,0,.012,.086,.063,.063,.062);
+  const bottom=-h*.45;
+  rail(d,oak,0,bottom+.023,-depth/2,w-.079,.046,depth,.01);
+  for(const j of [-1,1])box(d,wood,j*(w/2-.055),-.03,-depth/2,.047,h*.73,depth,.009);
+  rail(d,trim,0,-.034,-depth+.025,w-.082,h*.71,.05,.01);
+  const a=G(d,0,bottom+.047,-depth*.42);
+  if(index%3===0){
+   for(let k=0;k<3;k++)box(a,k===2?ivory:olive,-w*.125,.029+k*.04,0,w*.48,.04,depth*.61,.009).rotation.y=k*.05;
+   C(a,bronze,w*.25,.062,0,.12,.122);C(a,gold,w*.25,.13,0,.128,.023)
+  }else if(index%3===1){
+   for(let k=0;k<4;k++){
+    const u=G(a,(k-1.5)*.128,.045,0);u.rotation.y=w>2?.84:.38;
+    C(u,[ink,orange,olive,bronze][k],0,0,0,.031,.682).rotation.x=pi/2;
+    C(u,ivory,0,0,.373,.034,.067,.001).rotation.x=pi/2
+   }
+  }else{
+   for(let k=0;k<3;k++){
+    const u=G(a,0,.025+k*.031,0);u.rotation.y=.17-k*.14;
+    box(u,ivory,0,0,0,w*.586,.03,depth*.57,.008);box(u,[wood,olive,orange][k],0,.016,0,w*.52,.006,depth*.47,.002)
+   }
+  }
+  movable(d,name,'drawer',q=>{
+   d.position.z=z+depth*.765*q;
+   if(p===desk&&x<=0)clearDesk()
+  })
+ }
+ function cupboard(p,x,y,z,w,h,side,name,cane=false,handle=false){
+  const pivot=G(p,x+side*w/2,y,z),face=G(pivot,-side*w/2,0,0);
+  rail(face,cane?oak:wood,0,0,0,w,h,.081,.019);
+  if(cane)panel(face,fabric(0xffecb4,'weave'),0,0,.044,w-.112,h-.112);
+  if(handle)B(face,gold,-side*(w/2-.105),0,.082,.045,.261,.066,.018);
+  else E(face,gold,-side*(w/2-.153),0,.085,.068);
+  movable(pivot,name,'hinge',q=>pivot.rotation.y=side*1.245*q)
+ }
+ function storage(p,x,y,z,w,i,door){
+  const g=G(p,x,y,z);
+  if(i%2===0){
+   for(let j=0;j<3;j++){
+    const binding=G(g,0,.089+j*.181,0);binding.rotation.y=.04*(1-j);
+    box(binding,[olive,wood,0x993e20][j],0,0,0,w,.178,.724,.014);
+    rail(binding,ivory,0,0,.013,w-.062,.119,.721,.006)
+   }
+  }else{
+   box(g,olive,0,.231,0,w,.451,.716,.022);rail(g,trim,0,.481,0,w+.033,.074,.758,.018);
+   box(g,bronze,0,.237,.36,.328,.156,.025,.006);box(g,ivory,0,.237,.377,.279,.114,.012,.003);
+   for(let j=-1;j<2;j++)box(g,ink,j*.058,.237,.387,.032,.012,.014,.002)
+  }
+  g.traverse(n=>{if(n.isMesh)n.userData.t=door})
+ }
  // Desktop faces diagonally into the room, along the left wall.
  const desk=G(room,-5.089,0,-2.413);desk.rotation.y=1.31;
  rail(desk,wood,0,2.054,0,5.07,.157,2.13,.055);
  rail(desk,trim,0,1.72,-.886,4.82,.622,.143);
  for(const s of [-1,1]){
-  box(desk,wood,1.77*s,1.117,0,1.233,1.683,1.916,.044);
-  for(let i=0;i<3;i++){
-   const y=.592+i*.54;rail(desk,i===2?wood:trim,s*1.77,y,.977,1.155,.512,.08);E(desk,gold,1.77*s,y,1.059,.073,.073,.068)
-  }
+  const x=1.77*s;
+  for(const j of [-1,1])box(desk,wood,x+.59*j,1.117,0,.065,1.683,1.916,.016);
+  box(desk,dark,x,1.117,-.91,1.19,1.683,.087);
+  for(let i=0;i<4;i++)rail(desk,trim,x,.319+.54*i,0,1.16,.049,1.87,.011);
+  for(let i=0;i<3;i++)drawer(desk,x,.592+i*.54,.977,1.124,.503,1.19,'书桌抽屉',i+(s>0?1:0));
   for(const j of [-1,1])rod(desk,trim,[2.331*s,0,.881*j],[2.144*s,.297,.756*j],.06,.102)
  }
- rail(desk,wood,0,1.796,.8,2.269,.32,.4);B(desk,gold,0,1.8,1.053,.31,.05,.072);
+ drawer(desk,0,1.796,.977,2.255,.32,.954,'文具抽屉',1);
  contact(room,-5.089,.008,-2.413,4.54,7.57);
  const toDesk=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),desk.rotation.y).add(desk.position);
  const pc=new T.Group(),cpu=G(pc);
@@ -250,8 +311,14 @@ function study(T,K,scene,place,refresh,sun){
   rail(chair,wood,.876*s,1.712,-.084,.152,.118,1.46,.05);
   P(chair,trim,.057,[[.856*s,1.052,.333],[.856*s,1.111,-.514],[.856*s,1.675,-.572]])
  }
+ const chairHome=chair.position.clone();
+ function clearDesk(){
+  const u=Math.min(1,Math.max(...[200,201,202,206].map(k=>extras[k].progress))*2.4);
+  chair.position.copy(chairHome);chair.position.x-=.46*u;chair.position.z+=1.765*u;
+  chairShade.position.x=chair.position.x;chairShade.position.z=chair.position.z
+ }
  tag(chair,16,'书桌椅','坐到书桌前');
- contact(room,-3.236,.023,-.711,2.99,2.46);
+ const chairShade=contact(room,-3.236,.023,-.711,2.99,2.46);
  // Teak console, woven cane grilles, curved glass and twin tuning dials.
  const tvx=.136;
  function feet(p,w,d,h){
@@ -259,13 +326,14 @@ function study(T,K,scene,place,refresh,sun){
  }
  const cabinet=G(room,tvx,0,-5.06);
  feet(cabinet,1.806,.611,.43);
- rail(cabinet,wood,0,1.01,0,4.126,1.26,1.465,.058);
- rail(cabinet,trim,0,.989,.751,3.983,1.115,.06);
+ rail(cabinet,dark,0,1.01,-.672,4.096,1.23,.095);
+ for(const y of [.412,1.591])rail(cabinet,wood,0,y,.021,4.126,.093,1.56,.026);
  for(let i of [-1,1]){
-  box(cabinet,wood,.385*i,.996,.79,.747,1.065,.065);
-  box(cabinet,oak,1.349*i,.996,.799,1.143,1.059,.069);
-  panel(cabinet,fabric(0xffecb4,'weave'),1.349*i,.996,.838,1.02,.947);
-  for(let x of [.653,.884])B(cabinet,gold,x*i,.995,.879,.042,.257,.06,.019)
+  for(const xx of [2.009,.765])box(cabinet,trim,i*xx,1,0,.081,1.111,1.477);
+  cupboard(cabinet,.398*i,.999,.791,.705,1.06,-i,'电视柜',false,true);
+  cupboard(cabinet,1.349*i,.999,.799,1.143,1.059,i,'藤编柜门',true,true);
+  storage(cabinet,.38*i,.46,.11,.61,i>0?1:0,fitting-2);
+  storage(cabinet,1.35*i,.46,.093,.92,i>0?0:1,fitting-1)
  }
  contact(room,tvx,.011,-4.857,6.22,2.666,.65);
  const tv=new T.Group();
@@ -304,8 +372,8 @@ function study(T,K,scene,place,refresh,sun){
  box(shelf,dark,0,2.955,-.646,3.525,5.851,.123);
  for(let i of [-1,1]){
   box(shelf,trim,1.692*i,2.959,0,.16,5.905,1.43);
-  box(shelf,wood,.814*i,.701,.54,1.602,1.117,.196);
-  E(shelf,gold,.189*i,.705,.68,.067)
+  cupboard(shelf,.814*i,.701,.614,1.586,1.067,i,'书柜下层');
+  storage(shelf,.814*i,.171,.048,1.152,i>0?0:1,fitting-1)
  }
  for(let y of [.109,1.28,2.546,3.842,5.876])rail(shelf,wood,0,y,0,3.484,.123,1.424,.024);
  contact(room,4.04,.01,-4.767,5.016,2.56,.64);
@@ -330,6 +398,7 @@ function study(T,K,scene,place,refresh,sun){
   L(o,ivory,[[0,0],[.26,0],[.31,.041],[.363,.223],[.367,.424],[.304,.673],[.327,.703],[.32,.755],[.278,.759],[.263,.682],[0,.677]],0,0,0);
   C(o,ink,0,.694,0,.272,.034);
   if(!big)for(let h of [.24,.41])C(o,oak,0,h,0,.371,.091);
+  const leaves=[];
   const greens=[0x425314,0x63771f,0x63701d,0x879330,0x4a6318].map(color=>fabric(color,null,.47,{side:T.DoubleSide}));
   for(let i=0;i<16;i++){
    const a=i*2.4,span=.32+.26*Math.sin(i*1.812),height=big?1.415+i*.108:.84+i*.038;
@@ -345,6 +414,7 @@ function study(T,K,scene,place,refresh,sun){
    }
    g.computeVertexNormals();M(leaf,g,greens[i%5],0,0,0);
    leaf.rotation.z=.21*Math.sin(i*5.98);leaf.rotation.x=big?.18*Math.sin(i*1.618):0;
+   leaves.push([leaf,leaf.rotation.x]);
    if(big)for(let k of [-1,1])for(let v of [.16,.33,.52]){
     P(leaf,0x80912b,.0035,[0,.25,.49,.73].map(u=>{
      const t=v+.241*u;
@@ -353,18 +423,64 @@ function study(T,K,scene,place,refresh,sun){
    }
    if(big)P(leaf,0x8b912c,.006,[0,.25,.5,.75,.97].map(t=>[0,curve(t)+.009,t*len]))
   }
-  prop(o,'绿植','plant');contact(p,x,y+.005,z,1.25*s,1.14*s)
+  const id=next++;
+  tag(o,id,big?'龟背竹':'绿植','点击浇水',t=>{
+   const f=Math.min(1,Math.max(0,(t-.26)/.74));
+   leaves.forEach(([leaf,a],i)=>leaf.rotation.x=a+Math.sin(13*f+i*.36)*Math.sin(pi*f)*.395)
+  },'plant');extras[id].big=big;
+  contact(p,x,y+.005,z,1.25*s,1.14*s)
  }
  plant(room,-2.781,.02,-5.01,1.158,true);
  plant(shelf,1.09,2.613,.068,.653);plant(shelf,-.95,5.941,.016,.918);
+ // One reusable enamel watering can. Drops start at the moving spout in world space.
+ const watering=G(room),can=G(watering),enamel=fabric(0x397e74,null,.32);
+ watering.visible=false;
+ L(can,enamel,[[0,-.246],[.256,-.246],[.305,-.21],[.306,.164],[.272,.235],[.243,.24],[.23,.173],[0,.165]],0,0,0);
+ R(can,gold,0,.226,0,.261,.02,true);
+ R(can,ivory,0,-.145,0,.305,.019,true);
+ P(can,enamel,.046,[[.181,.167,0],[.431,.247,0],[.554,.034,0],[.462,-.174,0],[.245,-.182,0]]);
+ rod(can,enamel,[-.191,-.126,0],[-.789,.27,0],.097,.04);
+ rod(can,gold,[-.76,.25,0],[-.869,.32,0],.042,.11);
+ const stream=new T.MeshBasicMaterial({color:0xa7eeff,transparent:true,opacity:.91,depthWrite:false});
+ const drops=Array.from({length:25},()=>E(watering,stream,0,0,0,.025,.049,.025));
+ const wet=new T.MeshBasicMaterial({color:0xd0fcff,transparent:true,opacity:.78,depthWrite:false});
+ const spray=Array.from({length:9},()=>E(watering,wet,0,0,0,.021));
+ let lastPlant;
+ room.userData.water=(entry,t)=>{
+  if(lastPlant&&lastPlant!==entry)lastPlant.act(1);
+  lastPlant=entry;entry.act(t);
+  if(t>=1){watering.visible=false;return}
+  const big=entry.big,origin=entry.node.getWorldPosition(V());
+  const u=Math.min(1,t*5,(1-t)*5),fade=u*u*(3-2*u),pour=Math.min(1,Math.max(0,(t-.11)*6),Math.max(0,(.87-t)*6));
+  watering.visible=true;
+  watering.position.copy(origin);watering.position.z+=big?.76:.72;
+  const s=big?1.1:entry.node.scale.x*.94;
+  can.scale.setScalar(s*Math.max(.001,fade));
+  can.position.set((big?1.12:.79)*s+.2*(1-fade),big?3.19+(.17*fade):1.72*s+.13*fade,.4);
+  can.rotation.z=.16+.774*pour;
+  const tip=V(-.88,.325,0).multiplyScalar(s).applyQuaternion(can.quaternion).add(can.position);
+  drops.forEach((d,i)=>{
+   const a=(t-.24)*3.8-i/25,k=a-Math.floor(a);
+   d.visible=a>=0&&t-k/3.8<.685;
+   d.position.set(tip.x-(.15+.12*Math.cos(i*4))*s*k,tip.y-(tip.y-(big?.85:.73*s))*(.32*k+.68*k*k),tip.z-(big?1.095:1.086)*k+.13*Math.sin(i*7)*k);
+   d.scale.set(.019*s,.034*s*(1+k),.019*s)
+  });
+  spray.forEach((d,i)=>{
+   const k=(t*5+i/9)%1;d.visible=t>.46&&t<.946;
+   d.position.set((.32*k*Math.cos(i*4)-.09)*s,(big?.85:.73*s)+s*.215*Math.sin(k*pi),-.69+.19*k*Math.sin(i*4))
+  })
+ };
+ watering.traverse(n=>{n.raycast=()=>{}});
+
  const stack=G(shelf,.846,5.941,.046);
  for(let i=0;i<3;i++){const o=G(stack,0,i*.134,0);o.rotation.y=.097*i;box(o,[ivory,trim,0x505638][i],0,.067,0,1.202-i*.098,.131,.676)}
- prop(stack,'一摞书','stack');
+ tag(stack.children[2],next++,'书柜顶的合订本','抽出阅读',undefined,'reading');stack.children.slice(0,2).forEach(o=>o.traverse(m=>{if(m.isMesh)m.userData.t=next-1}));
  const horse=G(shelf,.661,6.348,-.004);
  E(horse,trim,0,.38,0,.396,.182,.129);E(horse,wood,.265,.581,0,.125,.318,.092).rotation.z=.329;
  E(horse,trim,.42,.819,0,.231,.116,.102).rotation.z=-.35;
  for(const j of [-1,1]){E(horse,trim,.285,.926,j*.052,.043,.097,.037);for(let i of [-1,1])rod(horse,trim,[i*.331,0,j*.093],[i*.222,.395,j*.078],.037,.077)}
- P(horse,trim,.041,[[-.25,.431,0],[-.415,.329,0],[-.527,.114,0]]);prop(horse,'木马');
+ P(horse,trim,.041,[[-.25,.431,0],[-.415,.329,0],[-.527,.114,0]]);tag(horse,next++,'小木马','轻轻摇一摇',t=>{horse.rotation.z=.26*Math.sin(6*pi*t)*(1-t);horse.position.y=6.348+Math.abs(Math.sin(horse.rotation.z))*.351},'rock');
+ room.userData.horse=horse;
  // Lounge furniture
  top(room,fabric(0xfff6e6,'rug'),.153,.009,2.356,8.655,.048,5.64,.095);
  const table=G(room,.014,.061,.098);
@@ -377,7 +493,7 @@ function study(T,K,scene,place,refresh,sun){
   const o=G(bowl,j===4?0:.216*Math.sin(j*1.57),j===4?.504:.335,j===4?0:.216*Math.cos(j*1.57));
   E(o,j%2?0xff910e:0xf87a09,0,0,0,.164,.158,.165);E(o,0x7f5816,0,.152,0,.019,.012,.019);prop(o,'橙子','fruit')
  }
- prop(bowl,'水果碗','bowl');contact(table,0,1.1,0,1.18,.84);
+ tag(bowl,next++,'水果碗','转动果盘',t=>bowl.rotation.y=pi*2*(1-(1-t)**3),'spin');contact(table,0,1.1,0,1.18,.84);
  function couch(p,x,z,ang,w,id,name){
   const o=G(p,x,0,z);o.rotation.y=ang;
   feet(o,w/2-.261,1.056,.346);
@@ -393,7 +509,7 @@ function study(T,K,scene,place,refresh,sun){
     const a=pt.getX(q)*2,b=pt.getY(q)*2,z=pt.getZ(q)*2;
     pt.setXYZ(q,a*(.564-.046*(1-b*b))*(1-.042*z*z),b*(.568-.043*(1-a*a))*(1-.044*z*z),z*(.052+.205*(1-a*a)*(1-b*b)))
    }
-   pad.computeVertexNormals();M(g,pad,k>0?orange:ivory,0,0,0);prop(g,'靠枕','pillow')
+   pad.computeVertexNormals();M(g,pad,k>0?orange:ivory,0,0,0);tag(g,next++,'靠枕','按一按',t=>{const k=.34*Math.sin(pi*t)*(1-t)*1.8;g.scale.set(1+k*.27,1-k*.5,1-k);g.position.y=1.548-k*.25},'pillow')
   }
   contact(p,x,.068,z,w*1.612,3.94);tag(o,id,name,id===17?'坐下看电视':'坐下休息')
   return o
@@ -411,8 +527,10 @@ function study(T,K,scene,place,refresh,sun){
  box(record,dark,0,1.162,-.49,1.45,2.291,.107);
  for(let k of [-1,1])box(record,wood,.691*k,1.141,0,.087,2.255,1.292);
  for(const h of [.181,.923,2.267])rail(record,wood,0,h,0,1.475,.1,1.319);
- box(record,wood,0,.547,.541,1.27,.624,.111);E(record,gold,0,.572,.634,.047);
- for(let j=0;j<21;j++)box(record,[dark,ivory,wood,bronze,ink,olive,trim][j%7],-.579+j*.056,1.55,.023,.052,1.13,1.053,.007);
+ drawer(record,0,.547,.56,1.27,.623,1.019,'唱片柜抽屉',2);
+ const vinyls=G(record);
+ for(let j=0;j<21;j++)box(vinyls,[dark,ivory,wood,bronze,ink,olive,trim][j%7],-.579+j*.056,1.55,.023,.052,1.13,1.053,.007);
+ tag(vinyls,15,'黑胶唱片','点击播放或暂停');
  const deck=G(record,0,2.321,0);deck.scale.setScalar(.647);
  box(deck,trim,0,.161,0,2.162,.314,1.559,.064);rail(deck,wood,0,.301,0,2.179,.091,1.572);
  B(deck,bronze,0,.141,.798,1.64,.112,.027);E(deck,gold,.847,.147,.851,.065);
@@ -423,7 +541,7 @@ function study(T,K,scene,place,refresh,sun){
  C(deck,bronze,.816,.436,-.457,.099,.181);const tone=G(deck,.816,.552,-.457);tone.rotation.y=-.714;
  P(tone,gold,.024,[[0,0,0],[0,0,.651],[-.126,-.04,.869]]);B(tone,ink,-.135,-.04,.865,.127,.082,.186);
  room.userData.platter=platter;
- tag(deck,14,'唱片机','播放唱片',on=>{tone.rotation.y=on?-.714:-.056});tone.rotation.y=-.056;
+ tag(deck,14,'唱片机','播放唱片',on=>{tone.rotation.y=on?-.714:-.056;vinyls.children[10].position.z=on?.43:.023});tone.rotation.y=-.056;
  const peg=G(back,6.545,4.697,.346),papers=room.userData.papers=[];
  box(peg,trim,0,0,0,1.399,3.036,.137);box(peg,fabric(0xd1925d,'linen'),0,0,.082,1.246,2.882,.067);
  P(peg,bronze,.008,[[-.424,1.495,0],[0,1.757,0],[.424,1.495,0]]);
@@ -461,8 +579,9 @@ function study(T,K,scene,place,refresh,sun){
   for(let j=0;j<3;j++)box(hallway,wood,k*2.112,3.122,-1.104-1.411*j,.124,6.355,.164)
  }
  art(hallway,0,3.654,-4.955,2.561,2.09);
- volumes.forEach((book,i)=>tag(book,20+i,'书架上的书','点击或向下拖动抽出'));
+ volumes.forEach((book,i)=>tag(book,20+i,'书架上的书','点击或下拉阅读',undefined,'reading'));
  room.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}});
+ watering.traverse(n=>n.castShadow=false);
  for(const p of [front,back,west,east,roof])p.traverse(o=>o.castShadow=false);
  // UV image planes are never collision targets for a different object.
  for(const p of [desk,chair,shelf,table,seat,bench])p.updateMatrixWorld(true);
