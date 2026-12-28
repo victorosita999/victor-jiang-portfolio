@@ -158,3 +158,15 @@ body header nav .on,body header .roomActions .jump{background:#41462b;color:#fff
 .inside #tools,.inside #pace56 button,.tally,#lights{background:#fff6e6ed;color:#4a331d}
 .inside #stage:after{content:'';position:absolute;pointer-events:none;inset:0;background:radial-gradient(ellipse at 49% 46%,transparent 50%,#5522061f)}
 @media(max-width:700px){.triangles button svg{width:24px}}
+
+#exitGuide{position:absolute;z-index:2;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;touch-action:manipulation;filter:drop-shadow(0 2px 3px #573008b8) drop-shadow(0 0 11px #ffb530cc)}
+#exitGuide span{display:grid;position:absolute;inset:0;place-items:center;animation:doorSpark 1.7s ease-in-out infinite}
+#exitGuide .prize{width:35px;height:35px}
+#exitGuide .prize path:first-child{stroke:#fff8d1;stroke-width:2.6;fill:#ffbd23}
+#exitGuide .pointer{position:absolute;width:21px;height:11px;transform:rotate(var(--point)) translateY(25px)}
+#exitGuide:is(:hover,:focus-visible) span{scale:1.12}
+#exitGuide:focus-visible{outline:2px solid #fff6ce}
+body:has(dialog[open]) #exitGuide{display:none}
+@keyframes doorSpark{0%,100%{transform:scale(.93)}50%{transform:scale(1.07)}}
+@media(max-width:639px){#exitGuide{width:46px;height:46px}#exitGuide .prize{width:29px;height:29px}#exitGuide .pointer{width:17px;transform:rotate(var(--point)) translateY(20px)}}
+@media(prefers-reduced-motion:reduce){#exitGuide span{animation:none}}

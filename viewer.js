@@ -73,6 +73,30 @@ const exploration=(()=>{
  const tally=hud.querySelector('.tally'),log=hud.querySelector('#starLog'),slots=[...hud.querySelectorAll('i')],replay=hud.querySelector('.replay'),finish=hud.querySelector('.finishStars');
  const reward=document.createElement('div');reward.className='starReward';reward.setAttribute('role','status');reward.hidden=true;dialog.append(reward);
  const marks=new Map();
+ const guide=document.createElement('button');
+ guide.type='button';guide.id='exitGuide';guide.hidden=true;
+ guide.setAttribute('aria-label','星星已集齐，走出书房前往项目经历');
+ guide.innerHTML='<span class="lit">'+star+'<svg class="pointer" viewBox="0 0 24 12" aria-hidden="true"><path d="M3 2L12 9L21 2" fill="none" stroke="#fff7cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+ canvas.after(guide);
+ guide.onclick=()=>{if(found.size===ids.length&&!guide.hidden)startExit()};
+ function placeGuide(){
+  guide.hidden=found.size!==ids.length||!inRoom()||!!departure||!!grip||dialog.open||!!gesture||!!drag?.moved;
+  if(guide.hidden)return;
+  // Follow the upper door panel, or show the direction of the door at the screen edge.
+  const w=stage.clientWidth,h=stage.clientHeight,m=w<640?29:35;
+  const p=V(0,4.48,.21).applyMatrix4(room.userData.extras[10].node.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+  const behind=p.z>=0,side=p.x>=0?1:-1;
+  p.applyMatrix4(cam.projectionMatrix);
+  const x=(p.x+1)*w/2,y=(1-p.y)*h/2;
+  const lateral=behind||x<m||x>w-m;
+  const right=behind?side>0:x>w-m;
+  const xx=lateral?(right?w-m:m):x;
+  const low=Math.min(h*.45,hud.offsetTop+hud.offsetHeight+m+6),high=Math.max(low,h-Math.min(h*.3,96));
+  const yy=behind?h*.48:bound(y,low,high);
+  const rot=lateral?(right?-90:90):y<low?180:0;
+  guide.style.left=Math.round(xx)+'px';guide.style.top=Math.round(yy)+'px';
+  guide.style.setProperty('--point',rot+'deg')
+ }
  function toggle(open){
   log.hidden=!open;tally.setAttribute('aria-expanded',String(open));if(open)finish.hidden=true
  }
@@ -81,6 +105,7 @@ const exploration=(()=>{
  document.addEventListener('focusin',e=>{if(!hud.contains(e.target))toggle(false)});
  function paint(){
   const total=found.size,full=total===ids.length;
+  if(!full)guide.hidden=true;
   hud.classList.toggle('complete',full);
   tally.querySelector('strong').textContent=total+' / 4';
   tally.querySelector('b').textContent=full?'已集齐':'书房集星';
@@ -102,7 +127,7 @@ const exploration=(()=>{
   for(const slot of slots)slot.classList.remove('shine')
  }
  replay.onclick=()=>{clearFx();pending=0;found.clear();save();paint();toggle(false);tally.focus({preventScroll:true})};
- window.addEventListener('storage',e=>{if(e.key===key){found=read();pending=0;clearFx();paint()}});
+ window.addEventListener('storage',e=>{if(e.key===key){found=read();pending=0;clearFx();paint();refresh()}});
  for(const t of ids){
   const btn=document.createElement('button');
   btn.type='button';btn.dataset.work=t;btn.hidden=true;btn.innerHTML=triangle;
@@ -137,13 +162,14 @@ const exploration=(()=>{
   }
   slot.classList.add('shine');slot.style.animationDelay=fly?'800ms':'0ms';
   if(found.size===4){
-   finish.innerHTML='<b>书房探索完成！</b><span>四颗星星都找到了</span>';
+   finish.innerHTML='<b>书房探索完成！</b><span>跟着星星走出书房</span>';
    finish.hidden=false;finish.style.animationDelay=fly?'730ms':'0ms';
    timeout=setTimeout(()=>finish.hidden=true,3800)
   }
  }
  function place(active){
   layer.hidden=!active;
+  placeGuide();
   if(active){
    const w=stage.clientWidth,h=stage.clientHeight;
    const targets=[],small=w<640,half=small?13:19;
@@ -170,7 +196,7 @@ const exploration=(()=>{
   if(pending&&!dialog.open&&!grip&&inRoom())celebrate(pending)
  }
  function focus(t){marks.forEach((m,k)=>m.classList.toggle('targeted',t===k))}
- return {place,focus,visit,leave(){pending=0;toggle(false);clearFx();layer.hidden=true},dismiss(){if(log.hidden)return false;toggle(false);return true}}
+ return {place,focus,visit,leave(){pending=0;toggle(false);clearFx();layer.hidden=true;guide.hidden=true},dismiss(){if(log.hidden)return false;toggle(false);return true}}
 })();
 function makeOutline(){
  const mask=new T.WebGLRenderTarget(1,1,{depthBuffer:true});

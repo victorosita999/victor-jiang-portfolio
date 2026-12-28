@@ -229,7 +229,16 @@ html{overflow-anchor:none}.featurePanel{position:relative;z-index:1}.featurePane
 #putBack{font:24px Arial;border-radius:50%;width:36px;height:36px;background:#e4e9dc}
 #cardFront{padding:4% 5% 2%;cursor:pointer}
 #identity .profile{width:100%;max-width:none;margin:0;transform:none;filter:none}
-#identity .portraitWrap img{object-position:center bottom;transform:scale(1.13);transform-origin:center 34%}
+#identity .profile{justify-content:center;padding:9% 9% 6%;aspect-ratio:1.58}
+.idDetails{text-align:center;width:100%}
+.idDetails>small{font:700 3cqw/1.4 Georgia,serif;letter-spacing:.15em;color:#596345}
+.idDetails h3{font-size:9cqw;margin:3cqw 0 2cqw;letter-spacing:.01em}
+.idDetails em{font-size:6.6cqw;color:#965328}
+.idDetails p{font-size:3.8cqw;line-height:1.58}
+.idDetails .marks{margin:3.5cqw auto 0;padding-top:3cqw;border-top:1px solid #69724b59;justify-content:center;gap:0;width:76%}
+.idDetails .marks b{width:50%;line-height:1.05}
+.idDetails .marks b+b{border-left:1px solid #69724b59}
+.idDetails .marks small{margin-top:1cqw;font-size:2.7cqw}
 #cardBack{padding:2% 7%;background:repeating-linear-gradient(transparent 0 30px,#99996f15 31px)}
 #cardBack .lead{margin:15px 0;font-size:19px}
 #cardBack p:not(.lead){font-size:15px;line-height:1.9;margin-bottom:16px}
