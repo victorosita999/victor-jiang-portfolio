@@ -131,3 +131,17 @@ body:has(dialog[open]) .triangles{display:none}
 }
 @media(max-height:500px){.starHunt{top:6px}.tally{height:32px;font-size:12px}.slots .prize{width:19px;height:19px}}
 @media(prefers-reduced-motion:reduce){.triangles button svg,.slots .shine,.finishStars,.starReward{animation:none;transition:none}}
+
+.roomActions,#pass,body header .roomActions .jump{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;font-weight:650}
+#pass{padding:9px;color:#445841}
+#pass svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+body header .roomActions .jump{border-radius:30px;background:#36483b;color:#fff9e9;padding:10px 17px}
+body header .roomActions .jump:after{display:none}
+body header .roomActions .jump:hover{background:#546c54}
+#pass:hover{color:#c95520}
+#threshold{position:fixed;inset:0;background:#faf9f3;pointer-events:none;opacity:0;z-index:110}
+body.departing :is(header,#stage){pointer-events:none}
+body.departing :is(header,#stage>*:not(canvas)){opacity:0;transition:opacity .25s}
+@media(max-width:900px){#pass span{display:none}.roomActions{gap:0}body header .roomActions .jump{font-size:12px;padding:9px 11px;margin:0}}
+@media(max-width:970px){body.embedded header .logo{display:flex;font-size:0;min-width:25px}body.embedded header .logo:after{font-size:19px;content:'←'}body.embedded header{padding:0 1%}#pass{padding:8px 6px}body.embedded header nav button{font-size:12px;padding:8px 5px}}
+@media(max-width:380px){body.embedded header nav button{font-size:11px;padding:8px 3px}body header .roomActions .jump{padding:8px 6px;font-size:11px}#pass{padding:6px 4px}}

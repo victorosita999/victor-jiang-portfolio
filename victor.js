@@ -174,8 +174,8 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
     float arc=pow(max(0.,1.-u*u),.72);
     float join=228.2-4.8*u;
     vec2 base=vec2(join)+vec2(-13.4+1.7*u,5.8+1.2*u)*arc;
-    vec2 expression=vec2(dot(pose63,vec4(.9,-2.3*sign(p.x),-5.1,-5.)),dot(pose63,vec4(-1.35,0.,1.35,.8)));
-    return mix(base+arc*expression,vec2(join+3.4*arc),lid63);
+    vec2 expression=vec2(dot(pose63,vec4(.55,-.65,-4.3,-4.8)),dot(pose63,vec4(-3.1,.2,1.6,1.3)));
+    return mix(base+arc*(vec2(-2.75,1.15)+expression),vec2(join+(.9-5.6*pose63.x)*arc),lid63);
    }
   `;
   shell.side=T.DoubleSide;
@@ -222,8 +222,8 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
      float w=pose63.x,h=pose63.y,f=pose63.z,o=pose63.w;
      if(y>285. && y<352. && a<61.){
       vec4 rest=vec4(33.5,318.,315.,0.);
-      vec4 dest=rest+vec4(4.5,-1.,-6.5,6.9)*w+vec4(2.,-4.,-5.,0.)*h
-                   +vec4(5.,-5.,-5.,7.4)*f+vec4(-5.,1.,1.,7.9)*o;
+      vec4 dest=rest+vec4(6.,.5,-8.,8.6)*w+vec4(2.,-4.,-5.,0.)*h
+                   +vec4(5.,-5.,-5.,7.4)*f+vec4(-8.,1.,1.,9.5)*o;
 
       dest.x*=1.058;
       // Inside the moving aperture use the exposed teeth or mouth cavity.
@@ -238,7 +238,7 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
      }
      if(y>164. && y<254. && a<83. && a>9.){
       float zone=smoothstep(9.,20.,a)*(1.-smoothstep(67.,82.,a))*smoothstep(165.,181.,y);
-      float rise=1.6*w+mix(-5.,5.,step(0.,s))*h+4.5*f+6.3*o;
+      float rise=(2.9-2.*smoothstep(5.,30.,abs(a-44.)))*w+mix(.6,3.8,step(0.,s))*h+mix(8.,1.5,smoothstep(22.,67.,a))*f+7.4*o;
       float brow=smoothstep(167.,181.,y)*(1.-smoothstep(199.,211.,y));
       vec3 col=texture2D(neutral63,localUV(x,y+brow*rise)).rgb;
       // Fixed canthi. Slide the lids over constant-radius irises. The upper
@@ -271,7 +271,11 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
     }
    `+shader.fragmentShader.replace('#include <map_fragment>',`
      vec3 pigment=texture2D(map,vMapUv).rgb;
-     if(refPt.z>.46) pigment=face63(pigment,refPt.xy);
+     if(refPt.z>.46) {
+      pigment=face63(pigment,refPt.xy);
+      vec2 blush=(vec2(abs(refPt.x),refPt.y)-vec2(66.,264.-pose63.x*4.))/vec2(20.,12.);
+      pigment=mix(pigment,vec3(1.,.165,.122),(.19+dot(pose63,vec4(.24,.09,.13,.18)))*exp(-dot(blush,blush)));
+     }
      float jawShade=smoothstep(305.,370.,refPt.y)*(1.-smoothstep(.34,.98,refPt.z));
      pigment*=1.-.13*jawShade;
      float softJaw=smoothstep(308.,347.,refPt.y)*(1.-smoothstep(.47,.965,refPt.z))*smoothstep(-.30,.12,refPt.z);
@@ -280,7 +284,21 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
    `)
   };
   {
-   const cols=280,positions=[],uvs=[],coords=[],indices=[],rows=interpolate(skull,1.6);
+   const cols=280,positions=[],uvs=[],coords=[],indices=[],rows=interpolate(skull,1.35);
+   // Fair the cheek and jaw sections over equal distances in height.
+   const source=rows.map(row=>row.slice());
+   rows.forEach((row,i)=>{
+    const y=row[0],weight=easing((y-179)/36)*easing((374-y)/19);
+    if(!weight)return;
+    let sum=0,width=0,nape=0,face=0;
+    for(let j=Math.max(0,i-29);j<=Math.min(i+29,rows.length-2);j++){
+     const [h,r,b,f]=source[j],w=bell(h-y,15)*(source[j+1][0]-source[j-1][0]);
+     sum+=w;width+=r*w;nape+=b*w;face+=f*w
+    }
+    row[1]=mix(row[1],width/sum+3.2*bell(y-296,49),weight);
+    row[2]=mix(row[2],nape/sum,weight);
+    row[3]=mix(row[3],face/sum,weight*.65)
+   });
    rows.forEach(([y,rx,back,front],i)=>{
     for(let j=0;j<=cols;j++){
      const u=j/cols,a=(u-.5)*2*Math.PI,k=Math.cos(a),x=rx*Math.sin(a),d=Math.abs(x);
@@ -296,7 +314,7 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
               -1.78*bell(x,25.4)*bell(y-317,3.9)+.58*bell(x,32)*bell(y-316,12.6);
      const chin=2.4*bell(x,31)*bell(y-355,16)-0.71*bell(x,29)*bell(y-339,9);
      // A shallow S curve runs from the cheekbone into the lower cheek.
-     const cheek=7.1*bell(d-59,37)*bell(y-261,35)+5.4*bell(d-46,45)*bell(y-295,47);
+     const cheek=6.85*bell(d-56,42)*bell(y-266,42)+5.25*bell(d-46,47)*bell(y-295,46);
      const brow=4.1*bell(d-45,32)*bell(y-194,16);
      const socket=-7*bell(d-42,28)*bell(y-222,19);
      z+=Math.max(0,k)**1.55*(noseRoot+bridge+tip+alae+lip+chin+cheek+brow+socket);
@@ -311,7 +329,7 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
       z=mix(z,cornea(d,y)+.94+1.0*bell(y-213,6),fit);
      }
      // Round the underside from the jaw angle into the top of the neck.
-     const jawAngle=6.4*bell(y-338,32)*bell(z-12,59)*easing((375.5-y)/23);
+     const jawAngle=3.1*bell(y-334,42)*bell(z-12,71)*easing((375.5-y)/23);
      positions.push(x,246-y+jawAngle,z);
      uvs.push(u,1-y/400);coords.push(x,y,k);
      if(i&&j){const v=i*(cols+1)+j,t=v-cols-1;indices.push(t-1,v-1,v,t-1,v,t)}
@@ -502,11 +520,11 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
      float h=pose63.y,o=pose63.w;
      // Fade the sideways glance as the head approaches profile. The iris
      // translates on the curved surface, keeping the same physical radius.
-     float gaze=mix(6.9*h,-3.15*s,sideView);
-     vec2 q=vec2(x-43.8*s-gaze,y-224.4+1.6*h+.7*o);
+     float gaze=mix(4.25*h,-3.15*s,sideView);
+     vec2 q=vec2(x-43.8*s-gaze,y-223.6+1.35*h+.6*o+1.45*pose63.x);
      // Keep the texture filter inside the dark limbus on the covered side.
      float inner=sideView*smoothstep(0.,4.,-q.x*s);
-     vec2 sampleQ=q*mix(1.,min(1.,9.25/max(.01,length(q))),inner);
+     vec2 sampleQ=q*.79*mix(1.,min(1.,9.25/max(.01,length(q))),inner);
      vec2 at=vec2(.5+(43.8*s+sampleQ.x)*.005,(135.6-clamp(sampleQ.y,-9.,9.))*.005);
      vec3 iris=texture2D(neutral63,at).rgb;
      float b=length(q);
@@ -518,9 +536,11 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
      float nasal=-q.x*s;
      float overlap=smoothstep(.53,.975,sideView)*smoothstep(.0,4.5,nasal);
      vec3 canthus=mix(vec3(.064,.022,.014),vec3(.175,.059,.033),smoothstep(8.,16.,nasal));
-     vec3 ball=mix(iris,mix(white,canthus,overlap),smoothstep(9.95,10.94,b));
+     vec3 ball=mix(iris,mix(white,canthus,overlap),smoothstep(12.15,13.25,b));
      float topShade=smoothstep(-.4,5.9,y-aperture.x);
      float lowerShade=smoothstep(-.4,3.2,aperture.y-y);
+     float shine=1.-smoothstep(1.1,1.9,length(q-vec2(-4.8,4.1)));
+     ball=mix(ball,vec3(1.,.96,.91),shine*.85);
      ball*=(.41+.59*topShade)*(.77+.23*lowerShade);
      gl_FragColor=vec4(ball,1.);
      #include <colorspace_fragment>
@@ -575,20 +595,16 @@ function mountVictor({button,canvas,poster,stage,reduce,ping}){
   }
   const cartilage=paint('cartilage');
   for(const side of [-1,1]){
-   const rootEar=new T.Mesh(new T.SphereGeometry(1,28,20),paint(null,0xe39c7c));
-   rootEar.scale.set(9,23,8);
-   rootEar.position.set(side*100,14,-21);
-   rootEar.rotation.z=-side*.21;
-   head.add(rootEar);
-   const ear=new T.SphereGeometry(1,64,38);
+   // One folded pinna per side. The medial edge sinks into the temple.
+   const ear=new T.SphereGeometry(1,88,60);
    const p=ear.attributes.position,uv=ear.attributes.uv;
    for(let i=0;i<p.count;i++){
     const lat=p.getX(i),v=-p.getY(i),out=p.getZ(i);
-    const radius=Math.hypot(lat,v),ridge=bell(radius-.77,.15)*2;
-    const shell=out>0?out*(10+ridge-3*bell(radius,.55)):out*11;
-    const x=side*(106+lat*18-v*10+shell*.87-4.6*bell(v+1,.43));
-    const z=-22-24*lat+v*7+shell*.88;
-    p.setXYZ(i,x,246-(244+v*39),z);
+    const radius=Math.hypot(lat,v),ridge=bell(radius-.76,.185)*2.65;
+    const shell=out*(10.5+(ridge-3.7*bell(radius,.47))*easing((out+.15)/.65));
+    const x=side*(103.5+lat*(16.5-1.8*v)-v*7+shell*.84-2.5*v*v);
+    const z=-18-22*lat+v*5+shell*.94;
+    p.setXYZ(i,x,246-(245+v*36),z);
     uv.setXY(i,(side<0?.25:.75)-lat*.247,.5-v*.49);
    }
    ear.computeVertexNormals();head.add(new T.Mesh(ear,cartilage))

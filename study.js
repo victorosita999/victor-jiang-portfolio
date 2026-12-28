@@ -179,13 +179,33 @@ function study(T,K,scene,place){
  mug(3.145,1.249,1.609,1.214);
  // Shelves and trim face inwards. Cut away only the walls nearest the outside camera.
  const farWall=G(room);farWall.rotation.y=Math.PI;farWall.position.z=4.37;
- B(farWall,0xf5e6cc,0,3.4,0,16.49,6.81,.25);
+ // Keep the path between the coffee table and the side table clear.
+ const doorX=1.95,halfDoor=1.37;
+ for(const [l,r] of [[-8.245,-doorX-halfDoor],[-doorX+halfDoor,8.245]]){
+  const center=(l+r)/2;
+  B(farWall,0xf5e6cc,center,3.4,0,r-l,6.81,.25);
+  B(farWall,wood,center,.15,.18,r-l,.3,.11);
+  const n=Math.ceil((r-l)/.4),w=(r-l)/n;
+  for(let i=0;i<n;i++)B(farWall,i%3?blond:wood,l+(i+.5)*w,.711,.168,w-.01,1.41,.119,.028);
+  B(farWall,wood,center,1.453,.19,r-l,.113,.218)
+ }
  B(farWall,blond,0,6.82,0,16.61,.149,.31);
- B(farWall,wood,0,.15,.18,16.2,.3,.11);
- for(let i=-20;i<=20;i++)B(farWall,i%3===0?wood:blond,i*.4,.711,.168,.389,1.41,.119,.028);
- B(farWall,wood,0,1.453,.19,16.21,.113,.218);
- const door=G(farWall,-5.52,.019,.254);
- B(door,wood,0,2.757,0,2.988,5.57,.218,.098);
+ B(farWall,plaster,-doorX,6.08,0,2.74,1.46,.25);
+ for(const sign of [-1,1])B(farWall,wood,-doorX+sign*1.46,2.725,.136,.205,5.45,.415,.045);
+ B(farWall,wood,-doorX,5.45,.136,3.13,.22,.42,.045);
+ const hinge=G(farWall,-doorX-1.36,.019,.054),door=G(hinge,1.36,0,0);
+ room.userData.exit={hinge,x:doorX};
+ const hallway=G(farWall,-doorX,0,0);
+ room.userData.exit.hallway=hallway;hallway.visible=false;
+ const sunlight=new T.MeshBasicMaterial({color:0xfff4d9});
+ B(hallway,sunlight,0,3,-5,7,7,.12);
+ B(hallway,blond,0,-.04,-2.6,5,.08,5.2);
+ B(hallway,ivory,0,5.55,-2.6,5,.1,5.2);
+ B(hallway,ivory,0,5.405,-.16,3.95,.15,.55);
+ for(const k of [-1,1]){
+  B(hallway,ivory,2*k,2.8,-2.6,.1,5.6,5);
+  for(let i=0;i<3;i++)B(hallway,blond,k*(1.96-i*.19),2.8,-1.3-i*1.4,.14,5.6,.16,.04)
+ }
  B(door,coffee,0,2.67,.119,2.742,5.367,.052);
  B(door,0x799278,0,2.66,.156,2.666,5.307,.077);
  for(let i of [-1,1]){
@@ -204,8 +224,10 @@ function study(T,K,scene,place){
   }
   B(art,ivory,0,-.92,.24,3.09,.09,.075);
  };
- landscape(farWall,.426,4.58,.201,1.089);
- const bench=G(farWall,.175,0,.968);
+ landscape(farWall,1.61,4.34,.201,.945);
+ landscape(farWall,-5.86,4.34,.201,1.02);
+ landscape(hallway,0,3.5,-4.86,.85);
+ const bench=G(farWall,1.60,0,.968);bench.scale.x=.635;
  for(let s of [-1,1])for(let j of [-1,1])C(bench,dark,2.589*s,.29,.395*j,.107,.58);
  B(bench,wood,0,.611,0,5.871,.359,1.213,.105);
  B(bench,0xabbda0,0,.881,0,5.79,.329,1.194,.159);
@@ -274,7 +296,35 @@ function study(T,K,scene,place){
  room.userData.setTime=setTime;
  room.userData.platter=platter;
  prop(pillow,'靠枕','pillow');
+ // Printed desk pass and matching door plaque.
+ function printCard(parent,w,h,z,paint){
+  const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*h/w);
+  const ctx=c.getContext('2d');paint(ctx,c.height);
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  return M(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),0,0,z)
+ }
+ const pass=G(room,-3.026,2.482,-2.175);pass.rotation.set(-.29,.493,.04);
+ B(pass,green,0,0,0,1.25,.8,.093,.045);
+ B(pass,blond,0,-.385,.025,1.035,.08,.27,.039);
+ printCard(pass,1.155,.704,.05,(c,h)=>{
+  c.fillStyle='#fff5d8';c.fillRect(0,0,640,h);
+  c.fillStyle='#365944';c.font='bold 101px Arial';c.fillText('Victor',277,187);
+  c.font='bold 58px sans-serif';c.fillText('学生证',305,284);
+  c.fillStyle='#ff9951';c.beginPath();c.arc(144,192,107,0,Math.PI*2);c.fill();
+  c.strokeStyle='#3e3227';c.lineWidth=14;c.lineCap='round';
+  c.beginPath();c.arc(144,186,60,.39,2.74);c.stroke();
+  for(const x of [117,171]){c.beginPath();c.moveTo(x,155);c.lineTo(x,174);c.stroke()}
+ });
+ B(pass,orange,0,.384,.03,.284,.138,.14,.044);
+ const plaque=G(door,0,3.89,.314);
+ B(plaque,wood,0,0,0,1.84,.633,.112,.052);
+ printCard(plaque,1.748,.53,.059,(c,h)=>{
+  c.fillStyle='#fff5d8';c.fillRect(0,0,640,h);c.fillStyle='#345141';c.font='bold 110px sans-serif';
+  c.textAlign='center';c.fillText('项目经历',320,132)
+ });
  const accents=[
+  [pass,8,'Victor 的学生证','拿起翻看 · 认识我',()=>{}],
+  [door,10,'走出书房','前往项目经历',()=>{}],
   [peg,19,'留言板','点击查看或写下留言',()=>{}],
   [lamp,11,'橙子台灯','开关灯光',on=>{button.position.y=on?.113:.139;light.intensity=on?5.75:0;lamp.children[3].material.color.set(on?0xfffdcb:0xfff2bc)}],
   [clock,12,'挂钟','点击校准时间 · 拖动拨针',()=>{const d=new Date();setTime(d.getHours()%12*60+d.getMinutes())}],

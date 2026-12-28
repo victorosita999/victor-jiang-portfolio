@@ -67,6 +67,10 @@ const experiences=(()=>{
     '<h3>一条气候融资新闻，四次核对</h3><p>在 COP29 样稿里，试着点选“已拨付”那一句。右侧会显示英文证据、发布机构和原文位置，并建议改成“承诺提供”。另三句分别展示了年份不一致、数值与单位相符，以及缺少直接出处的情况。</p>'+
     '<h3>查证一条数据的来历</h3><p>打开见微云库，按发布方或专题筛选文档，再按地区和年份核对统计指标。离线演示使用 4 条核稿结果、90 条文档题录和 8 组统计指标，供体验编辑复核流程。</p>'+
     '<h3>核界 G20 项目视觉</h3><div class="pressGallery">'+[['poster','展示海报'],['rollup','易拉宝']].map(([id,label])=>'<a href="projects/jianwei/'+id+'.jpg" target="_blank" rel="noopener"><img alt="'+label+'" src="projects/jianwei/'+id+'.jpg"><b>'+label+' ↗</b></a>').join('')+'</div>'},
+  {key:'登船雪龙',name:'登船雪龙',title:'我在南极卸货现场',role:'交互短视频',date:'南极科考',
+   bg:'#c7e1ee',layout:'movie',images:['snow/assets/cover.jpg'],
+   text:'一船物资到了南极，怎么从船舱运到岸上？我把卸货流程做成一段第一视角的互动航程。跟着镜头登上雪龙号，停下来观察甲板上的设备，再继续看它们怎样配合完成卸货。',
+   link:['登船体验','snow/index.html'],body:sample(3).more},
   {key:'安心长伴',name:'安心长伴',title:'老年人慢性病护理小程序',role:'项目负责人',date:'2026.09 — 11',
    bg:'radial-gradient(ellipse at top,#eef6db,#b7d9c8)',layout:'bridgePhone',images:['care04.webp','care03.webp','care07.webp'],
    text:'今天的药吃过了吗？上周的血压还记得吗？我把日常提醒、数据录入和趋势查询放在老人打开小程序就能找到的地方，让每次记录都方便回看。',
