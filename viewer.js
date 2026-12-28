@@ -13,7 +13,7 @@ $('#close').onclick=()=>dialog.close();dialog.onclose=()=>{if(!dialog.open){if([
 dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 projects.forEach(p=>{
  const t=p.t,a=document.createElement('section');
- const img='<img alt="" src="renders/'+t+'.png">';
+ const img='<img alt="" src="'+studyThumbnails[t]+'">';
  a.innerHTML='<button class="open">'+img+'<b>'+p.name+'</b></button><footer><span>'+p.kind+'</span></footer>';
  a.querySelector('.open').onclick=()=>dialogFor(t);
  $('#grid').append(a);
@@ -29,22 +29,22 @@ function init(){
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  scene=new T.Scene();cam=ortho;
- scene.add(new T.HemisphereLight(0xfffcf6,0xffe1c5,1.883));
- const key=new T.DirectionalLight(0xfff3de,1.68);key.position.set(-6.4,13,7);scene.add(key);
- const rim=new T.DirectionalLight(0xfff7ec,1.01);rim.position.set(4,5,-7);scene.add(rim);
- const fill=new T.DirectionalLight(0xe2edff,.57);fill.position.set(7,4,9);scene.add(fill);
- key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.1,far:39});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.016;key.shadow.radius=3.21;key.shadow.bias=-.00013;
+ scene.add(new T.HemisphereLight(0xffefd9,0xf6c792,1.46));
+ const key=new T.DirectionalLight(0xffedd3,2.25);key.position.set(-13,6.656,-2.379);scene.add(key);
+ const fill=new T.DirectionalLight(0xffecd9,1.19);fill.position.set(3,5,9);scene.add(fill);
+ const rim=new T.DirectionalLight(0xffd9a9,.54);rim.position.set(4,6,-5);scene.add(rim);
+ key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-11,right:11,top:12,bottom:-10,near:.1,far:38});key.shadow.normalBias=.013;key.shadow.radius=3.2;key.shadow.bias=-.00012;
  const objects=K.group(scene);
- room=study(T,K,scene,(t,x,y,z,w,a)=>{
-  const {root,size,actions}=K.object(t),s=w/size.x;
+ room=study(T,K,scene,(t,x,y,z,w,a,{root,size,actions})=>{
+  const s=w/size.x;
   objects.add(root);root.scale.setScalar(s);root.position.set(x,y,z);root.rotation.y=a;
   root.traverse(o=>{if(o.isMesh){o.userData.t=t;}});
   const im={root,size,actions,s,y,t};items.push(im);
   im.foot=shadow(objects,x,y,z,w*1.26,s*size.z*1.2)
- });
+ },refresh,key);
  room.add(objects);
  notesBoard.init(room.userData.papers,refresh);
- const floor=shadow(scene,0,-.613,.24,26,16);room.add(floor);
+ const floor=shadow(scene,0,-.435,1.15,23,22);room.add(floor);
  renderer.shadowMap.autoUpdate=false;
  scene.traverse(n=>{if(n.isMesh)surfaces.push(n)});outline=makeOutline();
  
@@ -146,18 +146,18 @@ const exploration=(()=>{
   layer.hidden=!active;
   if(active){
    const w=stage.clientWidth,h=stage.clientHeight;
-   const targets=[],small=w<640,half=small?15:20;
+   const targets=[],small=w<640,half=small?13:19;
    const tallyBottom=hud.offsetTop+hud.offsetHeight+half+4,edge=hud.offsetWidth/2+half;
    for(const {root,size,t} of items){
     const mark=marks.get(t);if(!mark)continue;
     const project=(u,v,z=0)=>V(size.x*u,size.y*v,size.z*z).applyMatrix4(root.matrixWorld).project(cam);
-    const top=project(0,1),cx=(top.x+1)*w/2;
+    const top=project(0,t===7?.83:1),cx=(top.x+1)*w/2;
     let y=(1-top.y)*h/2;
     if(t===1||t===9)for(const u of [-.44,.44])for(const z of [-.4,.4])y=Math.min(y,(1-project(u,.98,z).y)*h/2);
     const x=Math.round(bound(cx,half+2,w-half-2));
     y=Math.round(bound(y-half-(small?5:9),Math.abs(x-w*.5)<edge?tallyBottom:half+5,h-half-4));
     const visible=top.z>=-1&&top.z<=1&&cx>=0&&cx<=w&&y<h-half-5&&
-     !targets.some(a=>Math.hypot(a.x-x,a.y-y)<half*1.55)&&
+     !targets.some(a=>Math.hypot(a.x-x,a.y-y)<half*1.39)&&
      [[0,.5],[0,.26],[.22,.63],[-.22,.63],[0,.82]].some(([u,v])=>{
       const p=project(u,v);return Math.abs(p.x)<1&&Math.abs(p.y)<1&&pick(p.x,p.y)===t
      });
@@ -189,11 +189,11 @@ function makeOutline(){
     for(int i=0;i<12;i++){
      float a=float(i)*.5235988;
      vec2 stepUV=vec2(cos(a),sin(a))*px;
-     edge=max(edge,texture2D(image,uv0+stepUV*2.1).r);
+     edge=max(edge,texture2D(image,uv0+stepUV*1.33).r);
      inner+=texture2D(image,uv0+stepUV*4.0).r;
      bloom+=texture2D(image,uv0+stepUV*7.5).r;
     }
-    float alpha=clamp(.9*edge+inner*.067+bloom*.044,0.,.96)*(1.-self);
+    float alpha=clamp(.58*edge+inner*.037+bloom*.022,0.,.69)*(1.-self);
     gl_FragColor=vec4(mix(vec3(1.,.647,.147),vec3(1.,.99,.814),edge),alpha);
    }`});
  quad.add(new T.Mesh(new T.PlaneGeometry(2,2),shader));
@@ -230,7 +230,7 @@ function sit(id){
  stride.cancel();
  const before=sitting?.before||snapshot();
  if(mode!=='inside')go('inside');
- const [x,h,z,angle,tilt]=({16:[-5.05,3.37,-.89,0,.325],17:[5.68,3.17,1.34,1.023,.175],18:[-1.60,3.16,3.32,.015,.148]})[id];
+ const [x,h,z,angle,tilt]=({16:[-3.151,3.52,-.726,.97,.25],17:[4.15,3.12,1.56,.558,.126],18:[-3.28,3.16,6.89,-.275,.185]})[id];
  sitting={id,before,eye:V(x,h,z)};
  yaw=angle;pitch=tilt;zoom=.87;rise.hidden=false;refresh()
 }
@@ -311,19 +311,21 @@ for(const [x,y,z,k] of [[-4,6,6,2.3],[3,2,5,1.08],[3,3,-5,1.3]]){
 // Standing eye, measured footprints and floor navigation in room coordinates.
 const stride=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const walls=[-7.4,7.52,-3.74,3.51],radius=.23;
+ const walls=[-6.82,6.94,-5.39,7.848],radius=.246;
  const boxes=[
-  [-7.57,-2.07,-3.95,-1.73],[-1.92,2.14,-3.77,-2.30],[2.54,7.15,-3.99,-2.2],
-  [-5.93,-4.17,-1.78,-.026],[-3.91,1.12,.49,2.135],
-  [4.30,7.58,.055,3.03],[-3.49,.28,2.78,4.18],[-7.30,-3.74,2.64,4.18]
+  [-1.959,2.22,-5.93,-4.151],[2.26,7.37,-5.98,-4.29],[-2.071,2.096,-.962,1.16],
+  [2.45,5.892,-.302,3.136],[-5.613,-.929,5.558,8.254]
  ];
- const circles=[[3.157,1.578,1.105],[-6.716,2.259,.74]];
+ const circles=[[-2.667,-5.01,.503],[3.399,3.48,.702],[-3.236,-.711,.998]];
  const held=new Set(),buttons=[...document.querySelectorAll('#pace56 button')];
  const keys={w:'w',s:'s',a:'a',d:'d',arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
  let route=[],last=0,phase=0,bob=0,marker=null,arrival=0,network=null;
  const ringMat=new T.MeshBasicMaterial({color:0xfff7cc,transparent:true,opacity:.95,depthWrite:false,side:T.DoubleSide});
  function onFloor(x,z){
   if(x<walls[0]||x>walls[1]||z<walls[2]||z>walls[3])return false;
+  const a=x+5.089,b=z+2.413;
+  if((x< -5.02&&z<.12)||(x< -3.12&&z< -4.07))return false;
+  if(Math.abs(a*.258-b*.966)<2.55+radius&&Math.abs(a*.966+b*.258)<1.066+radius)return false;
   for(const [l,r,near,far] of boxes){
    const dx=x-bound(x,l,r),dz=z-bound(z,near,far);
    if(dx*dx+dz*dz<radius*radius)return false
@@ -337,8 +339,8 @@ const stride=(()=>{
  }
  function grid(){
   const nodes=new Map(),edges=[1,-1,256,-256,255,257,-255,-257];
-  for(let i=0;i<=102;i++)for(let j=0;j<=52;j++){
-   const x=-7.65+.15*i,z=-3.84+.15*j;
+  for(let i=0;i<=95;i++)for(let j=0;j<=91;j++){
+   const x=-6.82+.15*i,z=-5.39+.15*j;
    if(onFloor(x,z))nodes.set(i*256+j,{x,z,id:i*256+j})
   }
   for(const p of nodes.values())p.edges=edges.map(k=>nodes.get(p.id+k)).filter(n=>n&&clear(p,n));
@@ -766,8 +768,8 @@ function go(to){
 function reset(){
  stride.cancel();
  if(grip)putAway();if(sitting){stand();return}
- zoom=!interior()&&innerWidth<=600?1.19:1;offset.set(0,0,0);walk.set(1.62,3.93,2.25);
- [yaw,pitch]=interior()?[.167,stage.clientWidth>1.82*stage.clientHeight?.211:.251]:[.078,.381];
+ zoom=!interior()&&innerWidth<=600?1.19:1;offset.set(0,0,0);walk.set(.022,3.93,7.565);
+ [yaw,pitch]=interior()?[.023,.097]:[.078,.381];
  hide();refresh()
 }
 function size(){
@@ -806,17 +808,17 @@ function startExit(){
  stride.cancel();putAway();hide();exploration.leave();touches.clear();drag=gesture=null;
  if(!record.paused)disc(false);
  const exit=room.userData.exit;
- const approach={x:exit.x,z:3.32};
+ const approach={x:exit.x-1.18,z:exit.z};
  let path=stride.path(approach);
  if(!path.length){reset();path=stride.path(approach)}
- const nodes=[walk.clone(),...path.map(p=>V(p.x,3.93,p.z)),V(exit.x,3.93,5.39)];
+ const nodes=[walk.clone(),...path.map(p=>V(p.x,3.93,p.z)),V(exit.x+1.12,3.93,exit.z)];
  let length=0;
  const edges=nodes.slice(1).map((b,i)=>{
   const a=nodes[i],start=length,d=a.distanceTo(b);length+=d;
   return {a,b,start,d}
  });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- departure={start:performance.now(),from:snapshot(),edges,length,duration:reduced?260:2300+length*153,reduced};
+ departure={start:performance.now(),from:snapshot(),edges,length,duration:reduced?260:1680+length*167,reduced};
  document.body.classList.add('departing');exit.hallway.visible=true;
  canvas.focus({preventScroll:true});refresh()
 }
@@ -832,19 +834,19 @@ function crossDoor(){
  const t=bound((performance.now()-d.start)/d.duration,0,1);
  const ease=u=>{u=bound(u,0,1);return u*u*(3-2*u)};
  if(!d.reduced){
-  const u=bound((t-.28)/.72,0,1),distance=d.length*u*u*(2-u);
+  const u=bound((t-.16)/.84,0,1),distance=d.length*u*u*(3-2*u);
   const edge=d.edges.find(e=>distance<=e.start+e.d)||d.edges.at(-1);
   walk.lerpVectors(edge.a,edge.b,bound((distance-edge.start)/Math.max(.0001,edge.d),0,1));
-  const turn=ease(t/.36),dx=walk.x-exit.x,dz=walk.z-4.3;
-  let angle=Math.atan2(dx,Math.min(-.5,dz));
-  const first=Math.atan2(d.from.walk.x-exit.x,d.from.walk.z-4.3);
+  const turn=ease(t/.32),dx=walk.x-exit.x,dz=walk.z-exit.z;
+  let angle=Math.atan2(Math.min(-.65,dx),dz);
+  const first=Math.atan2(d.from.walk.x-exit.x,d.from.walk.z-exit.z);
   const base=d.from.yaw+Math.atan2(Math.sin(first-d.from.yaw),Math.cos(first-d.from.yaw));
   angle+=Math.round((base-angle)/(2*Math.PI))*2*Math.PI;
   yaw=d.from.yaw+(angle-d.from.yaw)*turn;
   pitch=d.from.pitch*(1-turn)+turn*(.09-.05*ease((u-.5)*2));
-  zoom=d.from.zoom*(1-turn)+turn*.87;
-  exit.hinge.rotation.y=1.51*ease((t-.38)/.38);
-  threshold.style.opacity=ease((t-.815)/.185)
+  zoom=d.from.zoom*(1-turn)+turn*.814;
+  exit.hinge.rotation.y=1.51*ease((t-.48)/.33);
+  threshold.style.opacity=ease((t-.84)/.16)
  }else threshold.style.opacity=ease(t);
  if(t>=1){if(!d.sent){d.sent=true;parentPage('show')}return}
  refresh()
@@ -864,7 +866,7 @@ function draw(){
  if(departure)crossDoor();
  else{
   stride.tick();
-  if(interior()&&stride.walking&&walk.z>3.25&&Math.abs(walk.x-room.userData.exit.x)<.95&&Math.cos(yaw)<-.52)startExit()
+  if(interior()&&stride.walking&&walk.x>6.57&&Math.abs(walk.z-room.userData.exit.z)<.95&&Math.sin(yaw)<-.52)startExit()
  }
  room.userData.platter.rotation.y=-record.currentTime*3.49;
  const a=canvas.width/canvas.height;
@@ -874,16 +876,16 @@ function draw(){
   for(const item of room.userData.frontFurniture)item.visible=interior()||Math.cos(yaw)<.096||pitch>1.11;
  }
  if(interior()){
-  cam.aspect=a;cam.fov=bound((a<.87?85:bound(2*Math.atan(1.36/a)*180/Math.PI,75.5,92))/zoom,27,95);
+  cam.aspect=a;cam.fov=bound(bound(2*Math.atan(.867/a)*180/Math.PI,45,a<.49?114:110)/zoom,23,117);
   cam.position.copy(walk);cam.position.y+=stride.bob;
   if(sitting)cam.position.copy(sitting.eye);cam.lookAt(cam.position.clone().add(V(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch))));
  }else{
   let focus;
   {
    const ux=Math.abs(Math.sin(yaw)),uz=Math.abs(Math.cos(yaw));
-   const fitX=16.68*uz+8.99*ux,fitY=7.58*Math.cos(pitch)+(16.68*ux+8.99*uz)*Math.sin(pitch);
+   const fitX=15.04*uz+14.69*ux,fitY=8.73*Math.cos(pitch)+(15.04*ux+14.69*uz)*Math.sin(pitch);
    renderSpan=Math.max(fitY*1.105,fitX*1.082/a)/zoom;
-   focus=V(0,3.1,0).add(offset)
+   focus=V(0,3.81,1.15).add(offset)
   }
   const x=renderSpan*a/2,y=renderSpan/2;
   Object.assign(cam,{left:-x,right:x,top:y,bottom:-y});
@@ -895,7 +897,7 @@ function draw(){
  if(highlight)outline();
  exploration.place(highlight);
  if(grip)renderHand();
- if(!record.paused&&((inRoom()&&room.userData.frontFurniture[0].visible))){
+ if(!record.paused&&inRoom()){
   clearTimeout(spinTimer);
   spinTimer=setTimeout(refresh,52)
  }
@@ -996,7 +998,7 @@ canvas.onpointerdown=e=>{
  }
  if(id===12){drag.angle=clockAngle(e);const n=room.userData.extras[12].node;
  const v=ray.ray.clone().applyMatrix4(n.matrixWorld.clone().invert()).intersectPlane(new T.Plane(V(0,0,1),-.161),V());
- drag.knob=v&&Math.hypot(v.x,v.y)<.612}
+ drag.knob=v&&Math.hypot(v.x,v.y)<.988}
  canvas.style.cursor='grabbing'
 };
 canvas.onpointermove=e=>{

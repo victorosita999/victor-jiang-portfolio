@@ -145,3 +145,16 @@ body.departing :is(header,#stage>*:not(canvas)){opacity:0;transition:opacity .25
 @media(max-width:900px){#pass span{display:none}.roomActions{gap:0}body header .roomActions .jump{font-size:12px;padding:9px 11px;margin:0}}
 @media(max-width:970px){body.embedded header .logo{display:flex;font-size:0;min-width:25px}body.embedded header .logo:after{font-size:19px;content:'←'}body.embedded header{padding:0 1%}#pass{padding:8px 6px}body.embedded header nav button{font-size:12px;padding:8px 5px}}
 @media(max-width:380px){body.embedded header nav button{font-size:11px;padding:8px 3px}body header .roomActions .jump{padding:8px 6px;font-size:11px}#pass{padding:6px 4px}}
+
+html,body{background:#fbf2df}body.shelf{min-height:100dvh}
+body{background:#fbf2df;color:#412c1b}
+header{background:#fff6e5;box-shadow:0 1px 0 #4e240f28}
+body header nav .on,body header .roomActions .jump{background:#41462b;color:#fff4d6}
+#pass{color:#525638}
+.triangles button{color:#e97620}
+.triangles button svg{width:29px;filter:drop-shadow(0 3px 5px #5b2104b5)}
+.triangles .visited{color:#657443}
+.inside #welcome span{color:#fff6d5;text-shadow:0 1px 4px #321508,0 1px 9px #331606}
+.inside #tools,.inside #pace56 button,.tally,#lights{background:#fff6e6ed;color:#4a331d}
+.inside #stage:after{content:'';position:absolute;pointer-events:none;inset:0;background:radial-gradient(ellipse at 49% 46%,transparent 50%,#5522061f)}
+@media(max-width:700px){.triangles button svg{width:24px}}
