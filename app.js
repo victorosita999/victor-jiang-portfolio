@@ -22,16 +22,10 @@ function burst(el,n=14){
  if(reduce)return;
  const r=el.getBoundingClientRect();for(let i=0;i<n;i++){
  const dot=document.createElement('i'),a=i*2.4,v=rnd(70,175);
- dot.style.cssText='pointer-events:none;position:fixed;z-index:20;left:'+(r.x+r.width/2)+'px;top:'+(r.y+r.height*.4)+'px;width:10px;height:15px;border-radius:5px;background:'+['#fe712e','#ffcf49','#fffce9','#96b9d5'][i%4];
+ dot.style.cssText='pointer-events:none;position:fixed;z-index:20;left:'+(r.x+r.width/2)+'px;top:'+(r.y+r.height*.4)+'px;width:10px;height:15px;border-radius:5px;background:'+['#c75122','#dc9f45','#ffe8b5','#747540'][i%4];
  document.body.append(dot);dot.animate([{transform:'scale(.1)'},{transform:'translate('+Math.cos(a)*v+'px,'+(Math.sin(a)*v-65)+'px) rotate('+i*65+'deg)',opacity:1,offset:.58},{transform:'translate('+Math.cos(a)*v*1.34+'px,'+(Math.sin(a)*v+85)+'px) rotate('+i*95+'deg)',opacity:0}],{duration:rnd(600,1000),easing:'ease-out'}).onfinish=()=>dot.remove()
  }}
-const glyphs=[
-[110,'M2 21Q-3 3 15 3H32Q44 3 46 18L56 68 67 17Q69 3 81 3H96Q113 3 108 21L79 107Q76 118 63 118H46Q34 118 30 106Z'],
-[43,'M1 21Q1 3 18 3H25Q42 3 42 21V100Q42 118 25 118H18Q1 118 1 100Z'],
-[110,'M109 36C111 47 105 52 92 52H80Q71 52 67 44C59 29 40 33 40 60C40 88 60 92 68 75Q72 67 82 67H96Q112 67 109 83C104 107 84 120 56 120C19 120 1 94 1 60C1 24 23 0 56 0C86 0 104 14 109 36Z'],
-[107,'M1 19Q1 3 17 3H90Q106 3 106 19V24Q106 39 91 39H74V102Q74 118 57 118H50Q33 118 33 102V39H16Q1 39 1 24Z'],
-[115,'M57 0C94 0 114 25 114 60S94 120 57 120S1 95 1 60S21 0 57 0ZM57 34C44 34 41 46 41 60S44 86 57 86S74 74 74 60S70 34 57 34Z'],
-[109,'M1 19Q1 3 17 3H59C92 3 105 18 105 41Q105 62 86 73L105 98Q116 118 95 118H78Q69 118 63 108L47 82H41V102Q41 118 25 118H17Q1 118 1 102ZM41 34V55H54C70 55 70 34 54 34Z']];
+const glyphs=[114,56,100,102,107,110];
 const hero=$('#hero'),letters=[],props=[],cards=[];
 let gravity=false,active=null;
 function body(el,area,click){
@@ -88,9 +82,9 @@ function pos(b,x,y,w,h,rot=0){
  Object.assign(b,{w,h,ox:x,oy:y,x,y,rot,a:rot,vx:0,vy:0,va:0,home:true});Object.assign(b.el.style,{width:w+'px',height:h+'px'});paint(b)
 }
 function paint(b){b.el.style.transform='translate3d('+(b.x-b.w/2).toFixed(2)+'px,'+(b.y-b.h/2).toFixed(2)+'px,0) rotate('+b.a.toFixed(2)+'deg)'}
-glyphs.forEach(([w,path],i)=>{
+glyphs.forEach((w,i)=>{
  const el=document.createElement('button');el.className='letter';el.setAttribute('aria-label','拖动字母 '+ 'VICTOR'[i]);
- el.innerHTML='<svg viewBox="0 0 '+w+' 120" preserveAspectRatio="none"><path fill-rule="evenodd" d="'+path+'"/></svg>';$('#word').append(el);
+ el.innerHTML='<i aria-hidden="true" style="background-position:'+i*20+'% center"></i>';$('#word').append(el);
  const b=body(el,hero,()=>{pop(el);b.vy=-2.6;b.y-=2});letters.push(b)
 });
 const propTips=['上下拖动弹簧，松开弹起附近的玩具或字母','左右拨动星星，松开旋转','按住捏扁圆环，松开回弹','点一下小花，花瓣绽开'];
@@ -138,9 +132,9 @@ function coilArt(b){
    if((z>0?1:0)!==pass)continue;
    const light=pass?1:.77;
    const g=ctx.createLinearGradient(x-8,y-19,x+9,y+17);
-   const colors=pass?['#ffc185','#ff8b3e','#ff701c','#d74908']:['#ef7833','#ee6018','#ce4207','#a83609'];
+   const colors=pass?['#ffe9b0','#f2b462','#be6329','#80350e']:['#dc8632','#b7591e','#913e17','#612813'];
    colors.forEach((c,j)=>g.addColorStop([0,.34,.75,1][j],c));
-   ctx.strokeStyle=g;ctx.lineWidth=38;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+   ctx.strokeStyle=g;ctx.lineWidth=31;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
   }
  }
 }
@@ -176,7 +170,7 @@ function motion(b,dt,now){
 }
 [3,4,5,6].forEach((k,i)=>{
  const el=document.createElement('button');el.className='prop prop-'+i;el.title=propTips[i];el.setAttribute('aria-label',propTips[i]);
- el.innerHTML=i===0?'<canvas width="240" height="724" aria-hidden="true"></canvas>':'<img draggable="false" alt="" src="art/H'+k+'.webp">';
+ el.innerHTML=i===0?'<canvas width="240" height="724" aria-hidden="true"></canvas>':'<img draggable="false" alt="" src="piece85-'+k+'.webp">';
  if(i===3)for(let j=0;j<5;j++)el.insertAdjacentHTML('afterbegin','<i></i>');
  hero.append(el);
  const b=body(el,hero,()=>activateProp(b));
@@ -185,13 +179,13 @@ function motion(b,dt,now){
 });
 function setHero(){
  if(!hero.clientWidth)return;
- const w=hero.clientWidth,h=hero.clientHeight,phone=small(),gap=w*(phone? .007:.006);
- const total=phone?w*.91:Math.min(.914*w,h*2.03),unit=(total-gap*5)/594;
- let left=(w-total)/2,lh=phone?Math.min(h*.145,unit*134):Math.min(h*.365,unit*128);
- const top=phone?Math.max(11,h*.025):h*.067;
- letters.forEach((b,i)=>{let wid=glyphs[i][0]*unit;pos(b,left+wid/2,top+lh/2,wid,lh);left+=wid+gap});
- const spec=phone?[[.84,.48,.123,24],[.111,.218,.116,-13],[.11,.606,.162,-31],[.895,.623,.117,15]]:[[.868,.535,.095,16],[.21,.37,.094,-12],[.787,.737,.106,-31],[.08,.021,.064,-16]];
- props.forEach((b,i)=>{let [x,y,s,r]=spec[i];if(!phone&&w<1000&&i===2){x=.798;y=.785}let pw=Math.min(w*s,h*[.17,.16,.219,.115][i]);pos(b,w*x,Math.max(y*h,pw*.5+3),pw,pw*[1.515,1,.814,.963][i],r)});
+ const w=hero.clientWidth,h=hero.clientHeight,wide=innerWidth>innerHeight&&innerHeight<=534,phone=small()&&!wide,portrait=!phone&&w/h<1.15,gap=-w*.004;
+ const total=phone?w*.942:Math.min(.925*w,h*2.13),unit=(total-gap*5)/589;
+ let left=(w-total)/2,lh=phone?Math.min(h*.188,unit*119):Math.min(h*.372,unit*111);
+ const top=phone?Math.max(10,h*.05):h*.025;
+ letters.forEach((b,i)=>{let wid=glyphs[i]*unit;pos(b,left+wid/2,top+lh/2,wid,lh);left+=wid+gap});
+ const spec=wide?[[.88,.55,.065,17],[.16,.518,.073,-13],[.762,.627,.08,-30],[.286,.65,.066,-12]]:portrait?[[.855,.425,.091,17],[.15,.381,.103,-13],[.86,.649,.103,-32],[.132,.644,.08,-15]]:phone?[[.838,.425,.115,19],[.112,.27,.111,-14],[.136,.555,.14,-29],[.898,.645,.102,14]]:[[.877,.52,.081,17],[.177,.48,.077,-13],[.778,.712,.088,-27],[.306,.682,.067,-15]];
+ props.forEach((b,i)=>{let [x,y,s,r]=spec[i];if(!wide&&!phone&&!portrait&&w<1000&&i===2){x=.798;y=.785}let pw=Math.min(w*s,h*[.17,.16,.219,.115][i]);pos(b,w*x,Math.max(y*h,pw*.5+3),pw,pw*[1.515,1,.814,.963][i],r)});
  if(gravity)drop()
 }
 function restore(items){items.forEach(b=>{b.home=true;b.vx=b.vy=b.va=b.air=0;b.el.removeAttribute('data-launched');
@@ -357,12 +351,13 @@ window.addEventListener('scroll',()=>{
   area.querySelector('.move b').textContent=String(current+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   tabs.forEach((tab,k)=>{tab.classList.toggle('on',k===current);tab.setAttribute('aria-pressed',String(k===current))});
   const images=p.images.map(src=>'<img alt="" class="'+p.layout+'" src="projects/'+src+'">').join('');
-  panel.innerHTML='<button class="visual" style="--c:'+p.bg+'" aria-label="查看'+p.name+'项目介绍">'+images+'</button>'+
+  
+  panel.innerHTML='<button class="visual" aria-label="查看'+p.name+'项目介绍">'+images+'</button>'+
    '<div class="featureCopy"><small>'+p.role+'　 /　'+p.date+'</small><h3>'+p.name+'<span>'+p.title+'</span></h3><p>'+p.text+'</p>'+
    '<div class="expActions"><button class="pill black">查看项目介绍 <svg aria-hidden="true"><use href="#diag"/></svg></button>'+
    '<a class="readPrd" target="_blank" rel="noopener" href="projects/'+p.link[1]+'">'+p.link[0]+' ↗</a></div></div>';
   panel.querySelectorAll('button').forEach(button=>button.onclick=()=>detail(p));
-  if(!reduce)panel.animate([{opacity:.38,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})
+  if(!reduce)panel.querySelector('img').animate([{opacity:.45},{opacity:1}],{duration:230,easing:'ease-out'})
  }
  prev.onclick=()=>render(current-1);next.onclick=()=>render(current+1);
  area.addEventListener('keydown',e=>{

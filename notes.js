@@ -1,5 +1,5 @@
 const notesBoard=(()=>{
- const palette=['#ffeca6','#ffd3bc','#d3e9cb','#cfe4f6'],names=['柠檬黄','蜜桃橙','薄荷绿','晴空蓝'];
+ const palette=['#f7dd97','#f5be93','#d2d6aa','#f8ebcd'],names=['麦穗黄','杏子橙','鼠尾草绿','象牙白'];
  const key='victor.wall.notes.v1',shared=!!document.querySelector('meta[name="victor-board"]');
  let papers,draw,items=[],update,problem='',pending=false,sequence=0,draft={name:'',text:'',color:0};
  const el=(tag,cls,text)=>{const o=document.createElement(tag);o.className=cls;if(text!==undefined)o.textContent=text;return o};
