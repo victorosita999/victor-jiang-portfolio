@@ -72,10 +72,13 @@ const exploration=(()=>{
  const triangle='<svg viewBox="0 0 38 32" aria-hidden="true"><path d="M7 2H31Q38 2 34 9L23 27Q19 33 15 27L4 9Q0 2 7 2Z" stroke="#fffbed" stroke-width="2.6" fill="currentColor"/><path d="M6 8Q5 5 9 5H29Q33 5 32 8Z" fill="#fff" opacity=".36"/><path d="M8 12L16 24Q19 29 22 24L30 12Q19 21 8 12" fill="#632b0e" opacity=".13"/><path class="tick" d="M13.5 13.5L18 18 25 10" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const layer=document.createElement('div');layer.className='triangles';canvas.after(layer);
  const hud=document.createElement('aside');hud.className='starHunt';
- hud.innerHTML='<button class="tally" aria-controls="starLog" aria-expanded="false"><b>书房集星</b><span class="slots">'+ids.map(t=>'<i data-slot="'+t+'">'+star+'</i>').join('')+'</span><strong></strong><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M2 3L6 7L10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="starLog" hidden><b></b><ul>'+names.map(n=>'<li>'+star+'<span>'+n+'</span><small></small></li>').join('')+'</ul><button class="replay" hidden>再探索一次</button></div><div class="finishStars" hidden role="status"></div>';
+ hud.innerHTML='<button class="tally" aria-controls="starLog" aria-expanded="false"><b>书房集星</b><span class="slots">'+ids.map(t=>'<i data-slot="'+t+'">'+star+'</i>').join('')+'</span><strong></strong><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M2 3L6 7L10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="starLog" hidden><b></b><ul>'+names.map(n=>'<li>'+star+'<span>'+n+'</span><small></small></li>').join('')+'</ul><button class="replay" hidden>再探索一次</button></div>';
  stage.append(hud);
- const tally=hud.querySelector('.tally'),log=hud.querySelector('#starLog'),slots=[...hud.querySelectorAll('i')],replay=hud.querySelector('.replay'),finish=hud.querySelector('.finishStars');
+ const tally=hud.querySelector('.tally'),log=hud.querySelector('#starLog'),slots=[...hud.querySelectorAll('i')],replay=hud.querySelector('.replay');
  const reward=document.createElement('div');reward.className='starReward';reward.setAttribute('role','status');reward.hidden=true;dialog.append(reward);
+ const showRoute=document.createElement('button');
+ showRoute.textContent='查看光路指引 ↗';showRoute.className='showRoute87';
+ replay.before(showRoute);showRoute.onclick=()=>{toggle(false);exitTrail.reveal(false)};
  const marks=new Map();
  const guide=document.createElement('button');
  guide.type='button';guide.id='exitGuide';guide.hidden=true;
@@ -102,7 +105,7 @@ const exploration=(()=>{
   guide.style.setProperty('--point',rot+'deg')
  }
  function toggle(open){
-  log.hidden=!open;tally.setAttribute('aria-expanded',String(open));if(open)finish.hidden=true
+  log.hidden=!open;tally.setAttribute('aria-expanded',String(open));
  }
  tally.onclick=()=>toggle(log.hidden);
  document.addEventListener('pointerdown',e=>{if(!hud.contains(e.target))toggle(false)},true);
@@ -115,7 +118,7 @@ const exploration=(()=>{
   tally.querySelector('b').textContent=full?'已集齐':'书房集星';
   tally.setAttribute('aria-label','书房集星，已收集 '+total+' 颗，共 4 颗，查看探索记录');
   log.querySelector('b').textContent=full?'四颗星星都找到了！':'点击三角或物品，每处可收集一颗星';
-  replay.hidden=!full;
+  showRoute.hidden=replay.hidden=!full;
   [...log.querySelectorAll('li')].forEach((row,i)=>{
    const got=found.has(ids[i]);slots[i].classList.toggle('lit',got);row.classList.toggle('lit',got);
    row.querySelector('small').textContent=got?'已收集':'待探索';
@@ -127,11 +130,11 @@ const exploration=(()=>{
   })
  }
  function clearFx(){
-  clearTimeout(timeout);flight?.remove();flight=null;finish.hidden=true;reward.hidden=true;
+  clearTimeout(timeout);flight?.remove();flight=null;reward.hidden=true;
   for(const slot of slots)slot.classList.remove('shine')
  }
- replay.onclick=()=>{clearFx();pending=0;found.clear();save();paint();toggle(false);tally.focus({preventScroll:true})};
- window.addEventListener('storage',e=>{if(e.key===key){found=read();pending=0;clearFx();paint();refresh()}});
+ replay.onclick=()=>{exitTrail.reset();clearFx();pending=0;found.clear();save();paint();toggle(false);refresh();tally.focus({preventScroll:true})};
+ window.addEventListener('storage',e=>{if(e.key===key){found=read();pending=0;exitTrail.reset();clearFx();paint();refresh()}});
  for(const t of ids){
   const btn=document.createElement('button');
   btn.type='button';btn.dataset.work=t;btn.hidden=true;btn.innerHTML=triangle;
@@ -165,11 +168,7 @@ const exploration=(()=>{
    f.animate([{transform:at(dx,dy,-24,.35),opacity:0},{transform:at(dx,dy,10,1.15),opacity:1,offset:.25},{transform:at((dx+tx)/2,Math.max(32,(dy+ty)/2-65),-14,1),offset:.63},{transform:at(tx,ty,0,.49)}],{duration:880,easing:'ease-in-out'}).onfinish=()=>f.remove()
   }
   slot.classList.add('shine');slot.style.animationDelay=fly?'800ms':'0ms';
-  if(found.size===4){
-   finish.innerHTML='<b>书房探索完成！</b><span>跟着星星走出书房</span>';
-   finish.hidden=false;finish.style.animationDelay=fly?'730ms':'0ms';
-   timeout=setTimeout(()=>finish.hidden=true,3800)
-  }
+  if(found.size===4)exitTrail.reveal(true)
  }
  function place(active){
   layer.hidden=!active;
@@ -200,8 +199,138 @@ const exploration=(()=>{
   if(pending&&!dialog.open&&!grip&&inRoom())celebrate(pending)
  }
  function focus(t){marks.forEach((m,k)=>m.classList.toggle('targeted',t===k))}
- return {place,focus,visit,leave(){pending=0;toggle(false);clearFx();layer.hidden=true;guide.hidden=true},dismiss(){if(log.hidden)return false;toggle(false);return true}}
+ return {place,focus,visit,get complete(){return found.size===ids.length},get pending(){return pending},leave(){exitTrail.clear();pending=0;toggle(false);clearFx();layer.hidden=true;guide.hidden=true},dismiss(){if(log.hidden)return false;toggle(false);return true}}
 })();
+/* Floor markers share the walking route, with depth testing against the furniture. */
+const exitTrail=(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let mesh,lastStart=null,chair=null,turn=null,started=0,timer=0,first=true,paused=false;
+ const sound=new Audio('guide87.wav');sound.preload='none';sound.volume=.85;
+ const note=document.createElement('aside');
+ note.id='route87';note.hidden=true;
+ note.innerHTML='<div role="status"><b>四颗星星集齐啦！</b><span>沿着光路推开房门，来看看我的项目经历吧。</span></div><button class="say87" aria-label="播放语音提示"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button><button class="follow87">跟随光路 ↗</button>';
+ stage.append(note);
+ const speaker=note.querySelector('.say87'),line=note.querySelector('span');
+ const text=line.textContent;
+ let voiceEnabled=!embedded;
+ function stopVoice(){if(!sound.paused)sound.pause();if(sound.currentTime)sound.currentTime=0}
+ window.addEventListener('message',e=>{
+  if(embedded&&e.source===parent&&e.data?.kind==='victor:sound'){
+   voiceEnabled=e.data.enabled===true;
+   if(!voiceEnabled)stopVoice()
+  }
+ });
+ function speak(){
+  if(!sound.paused){stopVoice();return}
+  sound.currentTime=0;
+  sound.play().catch(()=>{line.textContent=text})
+ }
+ function playing(){speaker.setAttribute('aria-label',sound.paused?'播放语音提示':'暂停语音提示');speaker.setAttribute('aria-pressed',String(!sound.paused))}
+ sound.onplay=sound.onpause=sound.onended=playing;
+ speaker.onclick=speak;
+ note.querySelector('.follow87').onclick=startExit;
+ function clear(){
+  clearTimeout(timer);turn=null;stopVoice();note.hidden=true;
+  if(mesh)mesh.visible=false
+ }
+ function resetTrail(){clear();first=true;lastStart=null;started=0}
+ function interrupt(){turn=null}
+ function hide(){clear();paused=true}
+ function reveal(earned){
+  if(paused||!inRoom()||!exploration.complete||departure||!stage.clientWidth)return;
+  first=false;
+  if(earned&&sitting)stand();
+  climate.escape();climate.dismiss();
+  const now=performance.now();
+  started=now;
+  note.hidden=false;
+  if(earned&&voiceEnabled)speak();
+  clearTimeout(timer);timer=setTimeout(()=>{if(!note.contains(document.activeElement))note.hidden=true},12500);
+  if(interior()&&!sitting&&!drag&&!gesture&&!stride.walking){
+   const {x,z}=room.userData.exit,dx=x-walk.x,dz=z-walk.z;
+   const angle=Math.atan2(-dx,-dz),delta=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw));
+   const goal=bound(Math.atan2(3.93,Math.hypot(dx,dz))*.88,.32,.63);
+   turn={now,yaw,pitch,zoom,delta,goal};
+  }
+  refresh()
+ }
+ function create(){
+  // One transparent, non-pickable batch. UV y increases towards the door.
+  const g=new T.PlaneGeometry(.82,.86);
+  g.rotateX(-Math.PI/2);
+  g.setAttribute('order87',new T.InstancedBufferAttribute(new Float32Array(72),1));
+  const mat=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,uniforms:{t:{value:0},motion:{value:0}},
+   vertexShader:`varying vec2 v;varying float id;attribute float order87;
+    void main(){v=uv;id=order87;
+     gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec2 v;varying float id;uniform float t,motion;
+    void main(){
+     vec2 p=v-.5;
+     float arrow=length(vec2(max(abs(p.x)-.165,0.),p.y-.065+.76*min(.165,abs(p.x))));
+     float wave=mix(.68,.5+.5*cos(5.*t-id*1.3),motion);
+     float halo=exp(-11.*dot(p,p))*(1.-smoothstep(.26,.50,length(p)));
+     float edge=1.-smoothstep(.018,.036,arrow);
+     float a=halo*(.34+.32*wave)+exp(-14.*arrow)*.55+edge*.8;
+     vec3 rgb=mix(vec3(1.,.55,.05),vec3(1.,.96,.68),edge);
+     gl_FragColor=vec4(rgb,clamp(a,0.,1.)*mix(1.,smoothstep(-.8,0.,t*12.-id),motion));
+    }`
+  });
+  mesh=new T.InstancedMesh(g,mat,72);mesh.frustumCulled=false;mesh.renderOrder=8;
+  mesh.name='door-trail';mesh.count=0;scene.add(mesh)
+ }
+ function route(){
+  const dest=room.userData.exit,way=stride.exitPath();
+  if(!way.length){mesh.count=0;return}
+  lastStart=walk.clone();chair=room.userData.extras[16].node.position.clone();
+  const pts=[walk,...way,{x:dest.x-.32,z:dest.z}];
+  const dummy=new T.Object3D();
+  let distance=.25,count=0;
+  // Space from the threshold backwards so the chevrons stay put while walking.
+  for(let i=pts.length-1;i>0;i--){
+   const a=pts[i],b=pts[i-1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+   if(len<.001)continue;
+   while(distance<len&&count<72){
+    const x=a.x+distance*dx/len,z=a.z+distance*dz/len;
+    dummy.position.set(x,.078,z);dummy.rotation.y=Math.atan2(dx,dz);
+    dummy.updateMatrix();mesh.setMatrixAt(count++,dummy.matrix);distance+=.72
+   }
+   distance-=len
+  }
+  const order=mesh.geometry.getAttribute('order87');
+  for(let i=0;i<count;i++)order.setX(i,count-i-1);
+  order.needsUpdate=true;mesh.count=count;mesh.instanceMatrix.needsUpdate=true
+ }
+ function draw(){
+  const active=!paused&&inRoom()&&exploration.complete&&!dialog.open&&!grip&&!document.hidden&&stage.clientWidth>0;
+  if(!active){if(mesh)mesh.visible=false;return}
+  if(first&&!departure&&!exploration.pending)reveal(false);
+  if(!mesh)create();
+  if(!departure&&(!lastStart||walk.distanceTo(lastStart)>.34||!chair.equals(room.userData.extras[16].node.position)))route();
+  mesh.visible=true;
+  const now=performance.now();
+  if(turn){
+   const t=reduce.matches?1:bound((now-turn.now)/1050,0,1),k=t*t*(3-2*t);
+   yaw=turn.yaw+turn.delta*k;pitch=turn.pitch+(turn.goal-turn.pitch)*k;zoom=turn.zoom+(.81-turn.zoom)*k;
+   if(t>=1)turn=null;else refresh()
+  }
+  const age=(now-started)/1000;
+  const moving=!reduce.matches&&(age<10||!!departure);
+  mesh.material.uniforms.motion.value=moving?1:0;
+  mesh.material.uniforms.t.value=age;
+  if(moving&&!turn&&!departure&&!stride.walking&&!drag&&!timerFrame)
+   timerFrame=setTimeout(()=>{timerFrame=0;refresh()},55)
+ }
+ let timerFrame=0;
+ function pause(){clearTimeout(timerFrame);timerFrame=0;hide()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();interrupt()}else refresh()});
+ document.addEventListener('pointerdown',interrupt,true);
+ document.addEventListener('keydown',interrupt,true);
+ canvas.addEventListener('wheel',interrupt,{passive:true});
+ dialog.addEventListener('beforetoggle',e=>{if(e.newState==='open')clear()});
+ return {draw,reveal,clear,interrupt,reset:resetTrail,pause,resume(){paused=false}}
+})();
+
 function makeOutline(){
  const mask=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
  const black=new T.MeshBasicMaterial({color:0,side:T.DoubleSide}),white=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide});
@@ -494,7 +623,7 @@ const climate=(()=>{
  return {
   init(){ready=true;update()},
   enter(){show(false);if(!cycle&&mod(dest.time)===990)suggest('点挂钟，看看黄昏',next,1350)},
-  toggle,next,
+  toggle,next,dismiss,
   get closed(){return cur.drape>.97},
   dragTime(angle){time(cur.time+angle*360/Math.PI,true)},
   dragCurtain(dx,sign){dismiss();set('drape',bound(cur.drape+sign*dx/Math.max(95,stage.clientWidth*.162),0,1))},
@@ -605,6 +734,10 @@ const stride=(()=>{
   }
   return steps
  }
+ function exitPath(){
+  const door=room.userData.exit;
+  return path({x:door.x-1.18,z:door.z})
+ }
  function stopPath(){
   route=[];arrival=0;if(marker)marker.visible=false;refresh()
  }
@@ -626,6 +759,7 @@ const stride=(()=>{
  function key(k,down){
   if(departure)return;
   if(!keys[k])return;
+  if(down)exitTrail.interrupt();
   if(!down){if(held.delete(k))refresh();return}
   if(grip||dialog.open||!interior()||sitting)return;
   if(held.has(k))return;
@@ -701,7 +835,7 @@ const stride=(()=>{
   const v=room.userData.extras[16].node.position;
   if(circles[2][0]!==v.x||circles[2][1]!==v.z){circles[2][0]=v.x;circles[2][1]=v.z;network=null}
  }
- return {updateChair,key,keys,click,stopPath,cancel,move,tick,onFloor,path,get bob(){return bob},get walking(){return held.size>0||route.length>0}}
+ return {exitPath,updateChair,key,keys,click,stopPath,cancel,move,tick,onFloor,path,get bob(){return bob},get walking(){return held.size>0||route.length>0}}
 })();
 
 // A right hand in the camera layer. Palm and sleeve share a wrist,
@@ -1007,7 +1141,7 @@ function go(to){
  renderer.shadowMap.needsUpdate=true;reset();size()
 }
 function reset(){
- stride.cancel();
+ exitTrail.interrupt();stride.cancel();
  if(grip)putAway();if(sitting){stand();return}
  zoom=!interior()&&innerWidth<=600?1.19:1;offset.set(0,0,0);walk.set(.022,3.93,7.565);
  [yaw,pitch]=interior()?[.023,.077]:[.078,.381];
@@ -1051,9 +1185,8 @@ function startExit(){
  stride.cancel();putAway();hide();exploration.leave();touches.clear();drag=gesture=null;
  if(!record.paused)disc(false);
  const exit=room.userData.exit;
- const approach={x:exit.x-1.18,z:exit.z};
- let path=stride.path(approach);
- if(!path.length){reset();path=stride.path(approach)}
+ let path=stride.exitPath();
+ if(!path.length){reset();path=stride.exitPath()}
  const nodes=[walk.clone(),...path.map(p=>V(p.x,3.93,p.z)),V(exit.x+1.12,3.93,exit.z)];
  let length=0;
  const edges=nodes.slice(1).map((b,i)=>{
@@ -1099,11 +1232,12 @@ $('.jump').onclick=e=>{e.preventDefault();startExit()};
 window.addEventListener('message',e=>{
  if(!embedded||e.source!==parent)return;
  if(e.data==='victor:leave'){
+  exitTrail.pause();
   cancelReading();
   cancelExit();stride.cancel();if(dialog.open)dialog.close();putAway();
   if(!record.paused)disc(false)
  }
- if(e.data==='victor:enter'){cancelExit();go('inside')}
+ if(e.data==='victor:enter'){exitTrail.resume();cancelExit();go('inside')}
 });
 let spinTimer;
 function draw(){
@@ -1112,6 +1246,7 @@ function draw(){
   stride.tick();
   if(interior()&&stride.walking&&walk.x>6.57&&Math.abs(walk.z-room.userData.exit.z)<.95&&Math.sin(yaw)<-.52)startExit()
  }
+ exitTrail.draw();
  room.userData.platter.rotation.y=-record.currentTime*3.49;
  const a=canvas.width/canvas.height;
  if(inRoom()){

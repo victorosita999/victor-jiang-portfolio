@@ -46,10 +46,10 @@ const awards=[
  [5,'第九届全国大学生赛艇锦标赛','甲组男子四人双桨 500 米第一名'],[6,'第九届全国大学生赛艇锦标赛','丙组男子四人双桨 1000 米第二名'],[7,'第九届全国大学生赛艇锦标赛','优秀运动员'],[null,'《少年新闻报》','实习证明']
 ].map(([i,n,d])=>[n,i===null?'实习记录':'荣誉与奖项',d,i===null?'edition/7.webp':'honors/'+i+'.webp']);
 projects.splice(0,projects.length,
- {t:5,name:'我的应用桌面',key:'编程作品',kind:'5 个应用',year:'编程与交互',text:'在电脑桌面打开核界新闻核稿台、选题工具、健康管理小程序、数字文旅网站和无障碍宿舍原型。',bg:'#c6e0d4',action:'打开电脑'},
- {t:7,name:'影像放映室',key:'视频作品',kind:'14 个节目',year:'剪辑与影像',text:'跟着雪龙号去南极，看看全景影像如何拼接，或从十期「狐说」导读和两支广告短片中选一部。',bg:'#f5d3ad',action:'打开电视'},
+ {t:5,name:'vibe coding作品集',key:'编程作品',kind:'5 个应用',year:'编程与交互',text:'在电脑桌面打开核界新闻核稿台、选题工具、健康管理小程序、数字文旅网站和无障碍宿舍原型。',bg:'#c6e0d4',action:'打开电脑'},
+ {t:7,name:'影像作品集',key:'视频作品',kind:'14 个节目',year:'剪辑与影像',text:'跟着雪龙号去南极，看看全景影像如何拼接，或从十期「狐说」导读和两支广告短片中选一部。',bg:'#f5d3ad',action:'打开电视'},
  {t:1,name:'图文作品集',key:'图文作品',kind:'20 篇图文',year:'写作与设计',text:'从产品需求文档、报纸稿件和校园推文，到平面广告与研究报告，一页读一件作品。',bg:'#f4e4bd',action:'翻开图文书'},
- {t:9,name:'荣誉相册',key:'荣誉相册',kind:'11 组证明',year:'荣誉与经历',text:'十三页记录学科竞赛、校园活动、赛艇比赛与实习。赛艇的三个奖项各有一页证书。',bg:'#dce7c9',action:'翻开相册'}
+ {t:9,name:'荣誉相册',key:'荣誉相册',kind:'13 页证明',year:'荣誉与经历',text:'十三页记录学科竞赛、校园活动、赛艇比赛与实习。赛艇的三个奖项各有一页证书。',bg:'#dce7c9',action:'翻开相册'}
 );
 const pad=n=>String(n).padStart(2,'0'),src=f=>/^https:/.test(f)?f:'projects/'+f;
 const link=([label,file])=>'<a href="'+src(file)+'" '+(file.endsWith('docx')?'download':'target="_blank" rel="noopener"')+'>'+label+(file.endsWith('docx')?' ↓':' ↗')+'</a>';
@@ -242,27 +242,54 @@ function television(host){
 }
 
 function book(host,album){
- const pages=album?awards:articles;
- host.innerHTML='<div class="binding50 '+(album?'album50':'')+'"><div class="spread50"></div><div class="turn50"><button aria-label="上一页">←</button><select aria-label="选择篇目">'+pages.map(([n,k,d],i)=>'<option value="'+i+'">'+pad(i+1)+'　'+n+(album?' · '+d:'')+'</option>').join('')+'</select><b aria-live="polite"></b><button aria-label="下一页">→</button></div></div>';
- const sheet=host.querySelector('.spread50'),pick=host.querySelector('select'),[prev,next]=host.querySelectorAll('.turn50 button');
- let pos=0,start;
+ const pages=album?awards:articles, mid=Math.ceil(pages.length/2);
+ const title=album?'荣誉相册':'图文作品集',label=i=>pages[i][0]+(album?' · '+pages[i][2]:'');
+ host.innerHTML='<div class="binding50 '+(album?'album50':'')+'"><div class="spread50"></div><div class="turn50"><button aria-label="上一页">←</button><button class="index87" aria-label="返回目录">目录</button><select aria-label="选择篇目"><option value="-1">目　录</option>'+pages.map((_,i)=>'<option value="'+i+'">'+pad(i+1)+'　'+label(i)+'</option>').join('')+'</select><b aria-live="polite"></b><button aria-label="下一页">→</button></div></div>';
+ const sheet=host.querySelector('.spread50'),pick=host.querySelector('select'),[prev,index,next]=host.querySelectorAll('.turn50 button');
+ let pos=-1,start;
+ function contents(side){
+  const lo=side?mid:0,hi=side?pages.length:mid;
+  const rows=pages.slice(lo,hi).map(([n,k,d],j)=>{
+   const i=lo+j;
+   return '<button class="entry87" data-page="'+i+'" aria-label="第 '+(i+1)+' 页，'+label(i)+'"><span>'+n+(album?'<small>'+d+'</small>':'')+'</span><i></i><em>'+pad(i+1)+'</em></button>'
+  }).join('');
+  return '<section class="toc87 '+(side?'plate50':'leaf50')+'"><div class="heading87"><h2>'+(side?title:'目　录')+'</h2><span>'+(side?'':'CONTENTS　')+pad(lo+1)+' – '+pad(hi)+'</span></div><div class="rows87">'+rows+'</div></section>'
+ }
  function turn(i){
-  const old=pos;pos=(i+pages.length)%pages.length;pick.value=pos;
-  const [n,k,d,pic,refs,mark]=pages[pos],links=refs||[[album?'放大证明':'查看原图',pic]];
-  host.querySelector('.turn50 b').textContent=pad(pos+1)+' / '+pages.length;
+  const old=pos;
+  pos=i>=pages.length?-1:i< -1?pages.length-1:i;
+  pick.value=pos;
+  const toc=pos===-1;
+  sheet.classList.toggle('contents87',toc);
+  index.hidden=toc;
+  host.querySelector('.turn50 b').textContent=toc?pages.length+(album?' 页':' 篇'):pad(pos+1)+' / '+pages.length;
+  if(toc)sheet.innerHTML=contents(0)+contents(1);
+  else{
+   const [n,k,d,pic,refs,mark]=pages[pos],links=refs||[[album?'放大证明':'查看原图',pic]];
+   const photo=pic?'<a class="paperArt" href="'+src(pic)+'" target="_blank" rel="noopener" aria-label="放大图片"><img alt="'+n+'" src="'+src(pic)+'"></a>':'<div aria-hidden="true" class="print50" style="--ink:'+['#b54d2e','#34567a','#34746c','#c18a38'][pos%4]+'"><span>'+mark+'</span></div>';
+   sheet.innerHTML='<div class="leaf50"><div class="folio50"><span>'+k+'</span><span>№ '+pad(pos+1)+'</span></div><div class="prose50"><strong>'+(n.startsWith('RED Bridge')?'RED Bridge<br>小红书 AI 沉浸式英语学习':n)+'</strong><div>'+d+'</div><div class="references">'+links.map(link).join('')+'</div></div></div><div class="plate50">'+photo+'</div>';
+  }
   sheet.scrollTop=0;
-  const photo=pic?'<a class="paperArt" href="'+src(pic)+'" target="_blank" rel="noopener" aria-label="放大图片"><img alt="'+n+'" src="'+src(pic)+'"></a>':'<div aria-hidden="true" class="print50" style="--ink:'+['#b54d2e','#34567a','#34746c','#c18a38'][pos%4]+'"><span>'+mark+'</span></div>';
-  sheet.innerHTML='<div class="leaf50"><div class="folio50"><span>'+k+'</span><span>№ '+pad(pos+1)+'</span></div><div class="prose50"><strong>'+(n.startsWith('RED Bridge')?'RED Bridge<br>小红书 AI 沉浸式英语学习':n)+'</strong><div>'+d+'</div><div class="references">'+links.map(link).join('')+'</div></div></div><div class="plate50">'+photo+'</div>';
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&old!==pos){
    const forward=i>old;
    sheet.children[forward?1:0].animate([{transform:'perspective(1200px) rotateY('+(forward?-63:63)+'deg)',filter:'brightness(.78)'},{transform:'none',filter:'brightness(1)'}],{duration:385,easing:'ease-out'})
   }
  }
- sheet.onclick=e=>{if(!e.target.closest('a'))turn(pos+1)};
+ sheet.onclick=e=>{
+  const btn=e.target.closest('[data-page]');
+  if(btn){turn(+btn.dataset.page);index.focus({preventScroll:true})}
+  else if(pos!==-1&&!e.target.closest('a'))turn(pos+1)
+ };
+ index.onclick=()=>{const old=pos;turn(-1);sheet.querySelector('[data-page="'+old+'"]')?.focus()};
  prev.onclick=()=>turn(pos-1);next.onclick=()=>turn(pos+1);pick.onchange=()=>turn(+pick.value);
- sheet.ontouchstart=e=>start=e.touches[0].clientX;sheet.ontouchend=e=>{const d=e.changedTouches[0].clientX-start;if(Math.abs(d)>48){if(e.cancelable)e.preventDefault();turn(pos-Math.sign(d))}};
+ sheet.ontouchstart=e=>start=e.touches[0];
+ sheet.ontouchend=e=>{
+  if(!start)return;
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;start=null;
+  if(Math.abs(dx)>Math.max(48,Math.abs(dy)*1.4)){if(e.cancelable)e.preventDefault();turn(pos-Math.sign(dx))}
+ };
  host.closest('dialog').onkeydown=e=>{if(e.target!==pick&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(pos+(e.key==='ArrowRight'?1:-1))}};
- turn(0)
+ turn(-1)
 }
 window.openCollection=(id,root)=>{
  const dialog=root.closest('dialog');dialog.classList.add('collectionModal');dialog.onkeydown=null;

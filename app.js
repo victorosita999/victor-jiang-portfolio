@@ -10,7 +10,7 @@ function ping(freq=440,duration=.19){
  osc.connect(vol);vol.connect(audioContext.destination);osc.start();osc.stop(t+duration+.02)
 }
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').classList.add('on');toastTimer=setTimeout(()=>$('#toast').classList.remove('on'),2100)}
-$('#sound').onclick=e=>{if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();sound=!sound;const b=e.currentTarget;b.setAttribute('aria-pressed',sound);b.setAttribute('aria-label',b.title=sound?'关闭互动音效':'开启互动音效');ping(580);toast(sound?'互动音效已开启':'互动音效已关闭')};
+$('#sound').onclick=e=>{if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();sound=!sound;syncStudySound();const b=e.currentTarget;b.setAttribute('aria-pressed',sound);b.setAttribute('aria-label',b.title=sound?'关闭互动音效':'开启互动音效');ping(580);toast(sound?'互动音效已开启':'互动音效已关闭')};
 function pop(el,spin=0){
  if(reduce)return;
  if(el.closest('#home')&&!el.classList.contains('prop-0')){
@@ -268,6 +268,8 @@ new ResizeObserver(setHero).observe(hero);
 setHero();requestAnimationFrame(loop);
 
 const studyFrame=$('#studyFrame'),identity=$('#identity'),flip=$('#flipCard');
+function syncStudySound(){studyFrame.contentWindow?.postMessage({kind:'victor:sound',enabled:sound},'*')}
+studyFrame.addEventListener('load',syncStudySound);
 function turnCard(reverse){
  $('#cardFront').hidden=reverse;$('#cardBack').hidden=!reverse;
  flip.textContent=reverse?'翻回正面 ↻':'翻到背面，认识我 ↻';
@@ -287,6 +289,7 @@ function route(){
  $('#home').hidden=inStudy||inProjects;
  $('#works').hidden=!inStudy;
  $('#experience').hidden=$('#contact').hidden=!inProjects;
+ syncStudySound();
  studyFrame.contentWindow.postMessage(inStudy?'victor:enter':'victor:leave','*');
  const target=$(inStudy?'#works':inProjects?(key==='contact'?'#contact':'#experience'):'#home');
  window.scrollTo({top:target.offsetTop,behavior:'instant'});
