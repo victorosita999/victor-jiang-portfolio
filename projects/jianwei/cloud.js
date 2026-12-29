@@ -321,28 +321,4 @@ $('refresh').onclick=async()=>{
  finally{$('refresh').disabled=false}
 }
 
-const demo=document.getElementById('case'),choices=document.getElementById('choices'),proof=document.getElementById('proof');
-function selectCase(i){
- const d=sample.checks[i],s=d.source;
- for(const [n,btn] of [...choices.children].entries())btn.setAttribute('aria-pressed',n===i);
- proof.replaceChildren();
- line(proof,'small','核查结果',String(i+1).padStart(2,'0')+' / 04');
- line(proof,'h2',d.label);line(proof,'p',d.reason);
- if(s.text){
-  line(proof,'blockquote',s.text);
-  line(proof,'p',s.publisher,s.title,s.location);
-  if(s.url&&s.url.startsWith('https://'))Object.assign(line(proof,'a','回到原文 ↗'),{href:s.url,target:'_blank',rel:'noopener'});
- }
- if(d.replacement)line(proof,'div','建议替换为「'+d.replacement+'」').className='suggest'
-}
-sample.checks.forEach((c,i)=>action(choices,c.claim,()=>selectCase(i)));
-selectCase(0);
-const toggle=document.getElementById('toggle');
-function toggleCase(show){
- demo.hidden=!show;document.getElementById('panel').hidden=show;
- toggle.textContent=show?'查阅见微云库样本 ↗':'← 回到逐句核稿';
- document.querySelector('h1').textContent=show?'COP29 敲定气候融资新目标':'见微云库';
- document.getElementById('msg').hidden=show;
-}
-toggle.onclick=()=>toggleCase(demo.hidden);
-init().then(()=>toggleCase(true)).catch(e=>msg(e.message));
+init().catch(e=>msg(e.message));
