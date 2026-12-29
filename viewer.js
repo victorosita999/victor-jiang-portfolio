@@ -29,7 +29,7 @@ function init(){
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  scene=new T.Scene();cam=ortho;
- scene.add(new T.HemisphereLight(0xffefd9,0xf6c792,1.46));
+ const hemi=new T.HemisphereLight(0xffefd9,0xf6c792,1.46);scene.add(hemi);
  const key=new T.DirectionalLight(0xffedd3,2.25);key.position.set(-13,6.656,-2.379);scene.add(key);
  const fill=new T.DirectionalLight(0xffecd9,1.19);fill.position.set(3,5,9);scene.add(fill);
  const rim=new T.DirectionalLight(0xffd9a9,.54);rim.position.set(4,6,-5);scene.add(rim);
@@ -41,7 +41,7 @@ function init(){
   root.traverse(o=>{if(o.isMesh){o.userData.t=t;}});
   const im={root,size,actions,s,y,t};items.push(im);
   im.foot=shadow(objects,x,y,z,w*1.26,s*size.z*1.2)
- },refresh,key);
+ },refresh,key,hemi,fill,rim);
  room.add(objects);
  let page=0;
  for(const e of Object.values(room.userData.extras))if(e.type==='reading'){
@@ -50,7 +50,7 @@ function init(){
  notesBoard.init(room.userData.papers,refresh);
  const floor=shadow(scene,0,-.435,1.15,23,22);room.add(floor);
  renderer.shadowMap.autoUpdate=false;
- scene.traverse(n=>{if(n.isMesh)surfaces.push(n)});outline=makeOutline();
+ scene.traverse(n=>{if(n.isMesh)surfaces.push(n)});outline=makeOutline();climate.init();
  
  go(({'#room':'room','#inside':'inside','#shelf':'shelf'})[location.hash]||'inside');
 }
@@ -387,12 +387,122 @@ function readBook(e){
  turn(0);dialog.showModal();dialog.scrollTop=0;$('#close').focus({preventScroll:true})
 }
 
-let minutes=10*60+9,synced=false;
-function syncClock(){
- const d=new Date();minutes=d.getHours()%12*60+d.getMinutes();synced=true;
- room.userData.setTime(minutes);refresh()
-}
-setInterval(()=>{if(synced&&room)syncClock()},10000);
+const climate=(()=>{
+ const box=$('#daylight'),panel=$('#dayPanel'),knob=$('#dayToggle'),hint=$('#hint84'),tryIt=$('#try84'),clock=$('#hour84'),slider=$('#drape84');
+ const presets=[...panel.querySelectorAll('[data-hour]')],switches=[...panel.querySelectorAll('[data-switch]')];
+ const cur={time:990,desk:0,roof:1,drape:0},dest={...cur},jobs=new Map();
+ const guided=new Set();let ready=false,auto=false,off=false,task=null,timer,cycle=0,last=0,anim=0;
+ const mod=m=>((Math.round(m)%1440)+1440)%1440;
+ const fmt=m=>String(Math.floor(mod(m)/60)).padStart(2,'0')+':'+String(mod(m)%60).padStart(2,'0');
+ function update(){
+  const m=mod(cur.time);
+  room.userData.lighting.paint(cur.time,cur.drape,cur.desk,cur.roof);
+  const label=fmt(m);
+  knob.setAttribute('aria-label',label+'，调节书房时间、灯光和窗帘');
+  if(knob.querySelector('time').textContent!==label)knob.querySelector('time').textContent=label;
+  box.classList.toggle('night84',m>=1120||m<366);
+  clock.value=m;clock.setAttribute('aria-valuetext',label);
+  slider.value=Math.round(100*(1-cur.drape));slider.setAttribute('aria-valuetext','打开 '+slider.value+'%');
+  presets.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hour===mod(dest.time)));
+  $('#sync84').setAttribute('aria-pressed',auto);
+  const entries=room.userData.extras;
+  for(const b of switches){
+   const id=+b.dataset.switch,e=entries[id],name=id===13?'drape':id===11?'desk':'roof';
+   e.on=dest[name]>=.5;
+   e.kind=id===13?(e.on?'拉开窗帘':'合上窗帘')+' · 可左右拖动':(e.on?'关灯':'开灯');
+   b.setAttribute('aria-pressed',id===13?!e.on:e.on);b.title=e.kind;
+  }
+  entries[12].kind=label+' · 点击换时段，拖动调时间';
+  refresh()
+ }
+ function frame(now){
+  anim=0;let shadow=false;
+  for(const [name,j] of jobs){
+   const u=bound((now-j.start)/j.ms,0,1);
+   cur[name]=j.a+(j.b-j.a)*u*u*(3-2*u);
+   if(u===1){cur[name]=j.b;jobs.delete(name)}
+   if(name==='time'&&(now-last>45||u===1))shadow=true
+  }
+  if(shadow){renderer.shadowMap.needsUpdate=true;last=now}
+  update();if(jobs.size)anim=requestAnimationFrame(frame)
+ }
+ function set(name,b,ms=0){
+  dest[name]=b;
+  if(!ms||gentle.matches){
+   jobs.delete(name);cur[name]=b;
+   if(name==='time')renderer.shadowMap.needsUpdate=true;
+   update();return
+  }
+  jobs.set(name,{a:cur[name],b,start:performance.now(),ms});
+  if(!anim)anim=requestAnimationFrame(frame)
+ }
+ function dismiss(){clearTimeout(timer);hint.hidden=true;task=null}
+ function suggest(text,action,delay=480){
+  dismiss();
+  if(!panel.hidden||off||guided.has(text)||!ready||!inRoom())return;
+  timer=setTimeout(()=>{
+   if(!inRoom()||off||!stage.clientWidth||!panel.hidden||dialog.open||departure||grip||drag||document.hidden)return;
+   cycle++;guided.add(text);tryIt.textContent=text;task=action;hint.hidden=false;timer=setTimeout(dismiss,8500)
+  },delay)
+ }
+ function guide(cause){
+  const m=mod(dest.time),dark=m<370||m>=1075,shut=dest.drape>.56;
+  if(dark&&!dest.desk&&cause!==11)suggest('天色暗了，点亮台灯',()=>toggle(11));
+  else if(dark&&dest.desk&&dest.roof&&cause!==46)suggest('关掉顶灯，留一盏暖光',()=>toggle(46));
+  else if(dark&&!shut&&(dest.desk||dest.roof)&&cause!==13)suggest('拉上窗帘，留住灯光',()=>toggle(13));
+  else if(!dark&&shut)suggest('拉开窗帘，让阳光进来',()=>toggle(13));
+  else if(!dark&&cause===12)suggest('拉一拉窗帘，看光影移动',()=>toggle(13));
+  else if(!dark&&cause===13)suggest('拨到黄昏，看夕阳西沉',()=>time(1085));
+  else if(!dest.desk&&!dest.roof)suggest('打开顶灯',()=>toggle(46));
+  else dismiss()
+ }
+ function time(m,instant=false,sync=false){
+  auto=sync;dismiss();
+  const delta=((mod(m)-mod(cur.time)+2160)%1440)-720;
+  set('time',instant?m:cur.time+delta,instant?0:Math.min(1550,520+Math.abs(delta)*2.8));
+  if(!instant&&panel.hidden)guide(12)
+ }
+ function toggle(id){
+  const key=id===13?'drape':id===11?'desk':'roof';
+  set(key,dest[key]>=.5?0:1,key==='drape'?920:360);
+  guide(id)
+ }
+ function next(){
+  const m=mod(dest.time);
+  time([435,990,1085,1260].find(t=>t>m+3)??435)
+ }
+ function show(open){
+  panel.hidden=!open;knob.setAttribute('aria-expanded',open);
+  dismiss();hide();if(open)stride.cancel()
+ }
+ knob.onclick=()=>show(panel.hidden);
+ $('#dayClose').onclick=()=>{show(false);knob.focus({preventScroll:true})};
+ $('#skip84').onclick=()=>{off=true;dismiss()};
+ tryIt.onclick=()=>{const action=task;dismiss();action?.()};
+ const sync=()=>{if(auto){auto=false;update();return}const d=new Date();time(d.getHours()*60+d.getMinutes(),false,true)};
+ $('#sync84').onclick=sync;
+ setInterval(()=>{if(auto&&ready&&!jobs.has('time')){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m!==mod(cur.time))time(m,true,true)}},12000);
+ presets.forEach(b=>b.onclick=()=>time(+b.dataset.hour));
+ switches.forEach(b=>b.onclick=()=>toggle(+b.dataset.switch));
+ clock.oninput=()=>time(+clock.value,true);
+ slider.oninput=()=>set('drape',1-slider.value/100);
+ document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)){if(!panel.hidden)show(false);dismiss()}},true);
+ box.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){show(false);knob.focus({preventScroll:true});e.stopPropagation()}
+  if(e.target.tagName==='INPUT')e.stopPropagation()
+ });
+ return {
+  init(){ready=true;update()},
+  enter(){show(false);if(!cycle&&mod(dest.time)===990)suggest('点挂钟，看看黄昏',next,1350)},
+  toggle,next,
+  get closed(){return cur.drape>.97},
+  dragTime(angle){time(cur.time+angle*360/Math.PI,true)},
+  dragCurtain(dx,sign){dismiss();set('drape',bound(cur.drape+sign*dx/Math.max(95,stage.clientWidth*.162),0,1))},
+  end(id){guide(id)},
+  escape(){if(panel.hidden)return false;show(false);return true}
+ }
+})();
+
 function clockAngle(e){
  const face=room.userData.extras[12].node;
  const r=canvas.getBoundingClientRect();
@@ -408,9 +518,12 @@ function handleHand(e,dx,dy){
  if(t===12&&drag.knob){
   const now=clockAngle(e);
   let change=now-drag.angle;
-  minutes+=Math.atan2(Math.sin(change),Math.cos(change))*30/Math.PI;
-  drag.angle=now;synced=false;
-  room.userData.setTime(minutes);refresh()
+  climate.dragTime(Math.atan2(Math.sin(change),Math.cos(change)));
+  drag.angle=now
+ }else if(t===13){
+  if(!drag.hand&&Math.abs(dy)>Math.abs(dx)*1.3)return false;
+  if(!drag.hand&&climate.closed)drag.curtainSign=-Math.sign(dx);
+  climate.dragCurtain(dx,drag.curtainSign)
  }else if(isSlide(entry)){
   if(!drag.hand){
    if(entry.type==='reading'&&Math.abs(dx)>Math.abs(dy))return false;
@@ -439,7 +552,7 @@ const stride=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const walls=[-6.82,6.94,-5.39,7.848],radius=.246;
  const boxes=[
-  [-1.959,2.22,-5.93,-4.151],[2.26,7.37,-5.98,-4.29],[-2.071,2.096,-.962,1.16],
+  [-1.959,2.22,-5.93,-4.151],[2.26,7.37,-5.98,-4.29],[-1.732,2.464,-1.29,.849],
   [2.45,5.892,-.302,3.136],[-5.613,-.929,5.558,8.254]
  ];
  const circles=[[-2.667,-5.01,.503],[3.399,3.48,.702],[-3.236,-.711,.998]];
@@ -889,6 +1002,7 @@ function go(to){
  tabs.forEach(b=>{const active=b.dataset.tab===mode;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)});
  $('#catalog').hidden=mode!=='shelf';stage.hidden=mode==='shelf';window.scrollTo(0,0);
  if(mode==='shelf')return;
+ climate.enter();
  cam=interior()?perspective:ortho;
  renderer.shadowMap.needsUpdate=true;reset();size()
 }
@@ -896,7 +1010,7 @@ function reset(){
  stride.cancel();
  if(grip)putAway();if(sitting){stand();return}
  zoom=!interior()&&innerWidth<=600?1.19:1;offset.set(0,0,0);walk.set(.022,3.93,7.565);
- [yaw,pitch]=interior()?[.023,.097]:[.078,.381];
+ [yaw,pitch]=interior()?[.023,.077]:[.078,.381];
  hide();refresh()
 }
 function size(){
@@ -1062,8 +1176,8 @@ function peek(e,marker=0){
  const p=labels.get(id)||room.userData.extras[id];
  if(hover!==id||tip.hidden){
   tip.querySelector('b').textContent=p.name;
-  tip.querySelector('span').textContent=labels.has(id)?p.kind+' · '+data[id][0]:(id===12?'点击校时 · 拖动指针':p.kind);
-  tip.hidden=false;hover=id;exploration.focus(id);canvas.style.cursor=canCarry(id)||isSlide(p)?'grab':'pointer'
+  tip.querySelector('span').textContent=labels.has(id)?p.kind+' · '+data[id][0]:p.kind;
+  tip.hidden=false;hover=id;exploration.focus(id);canvas.style.cursor=canCarry(id)||isSlide(p)||id===12||id===13?'grab':'pointer'
  }
  const r=stage.getBoundingClientRect(),h=tip.offsetHeight,w=tip.offsetWidth;
  const left=e.clientX-r.left,top=e.clientY-r.top;
@@ -1086,7 +1200,8 @@ function act(t){
   notesBoard.open(dialog);return
  }
  if(t>=16&&t<=18){sit(t);return}
- if(t===12){syncClock();return}
+ if(t===12){climate.next();return}
+ if([11,13,46].includes(t)){climate.toggle(t);return}
  if(t===14||t===15){disc(record.paused);return}
  const extra=room.userData.extras[t];extra.on=!extra.on;extra.act(extra.on);renderer.shadowMap.needsUpdate=true;refresh()
 }
@@ -1129,9 +1244,14 @@ canvas.onpointerdown=e=>{
    grabItem(id,e);held.moved=held.inspect=true;moveHeld(e,0,0)
   },160)
  }
+ if(id===13){
+  const n=room.userData.lighting.window;
+  const center=V(0,0,.65).applyMatrix4(n.matrixWorld).project(cam);
+  drag.curtainSign=pt.x<center.x?1:-1
+ }
  if(id===12){drag.angle=clockAngle(e);const n=room.userData.extras[12].node;
  const v=ray.ray.clone().applyMatrix4(n.matrixWorld.clone().invert()).intersectPlane(new T.Plane(V(0,0,1),-.161),V());
- drag.knob=v&&Math.hypot(v.x,v.y)<.988}
+ drag.knob=v&&Math.hypot(v.x,v.y)<1.16}
  canvas.style.cursor='grabbing'
 };
 canvas.onpointermove=e=>{
@@ -1167,7 +1287,8 @@ function stop(e){
    else dialogFor(d.t)
   }else letGo()
  }
- if(d.hand&&d.t!==12){
+ if(d.hand&&(d.t===12||d.t===13))climate.end(d.t);
+ if(d.hand&&isSlide(room.userData.extras[d.t])){
   const b=room.userData.extras[d.t];
   if(e.type!=='pointerup')slide(b,d.startProgress>.5?1:0);
   else if(b.type==='reading')slide(b,b.progress>.24?1:0);
@@ -1199,8 +1320,9 @@ $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await docum
 document.addEventListener('fullscreenchange',()=>{hide();size()});
 window.addEventListener('keydown',e=>{
  if(departure){e.preventDefault();if(e.key==='Escape')cancelExit();return}
- if(dialog.open||mode==='shelf'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(dialog.open||mode==='shelf'||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
  const k=e.key.toLowerCase();
+ if(k==='escape'&&climate.escape())return;
  if(k==='escape'&&exploration.dismiss())return;
  if(interior()&&stride.keys[k]){
   e.preventDefault();stride.key(k,true);return

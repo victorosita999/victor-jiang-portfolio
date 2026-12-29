@@ -1,9 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Victor · 作品书房 · 50 项作品</title><link rel="stylesheet" href="study.css?v=83"><link rel="stylesheet" href="four.css"><link rel="stylesheet" href="notes.css"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Victor · 作品书房 · 50 项作品</title><link rel="stylesheet" href="study.css?v=84"><link rel="stylesheet" href="four.css"><link rel="stylesheet" href="notes.css"></head>
 <body>
 <header><a href="#inside" class="logo"><svg viewBox="0 0 48 48"><path d="M24 5C32-6 44 4 40 14C54 18 48 35 38 33C42 47 26 52 22 41C12 52 -1 41 7 32C-5 27 0 13 10 15C4 4 18-3 24 5Z" fill="#f57435"/><path d="M15 26Q24 37 33 25M20 19v2M29 18v2" stroke="#372712" stroke-width="3" stroke-linecap="round" fill="none"/></svg>Victor<span>.</span></a>
 <nav><button data-tab="room">环视书房</button><button data-tab="inside" class="on">进入室内</button><button data-tab="shelf">作品一览</button></nav><div class="roomActions"><button id="pass" title="翻看 Victor 的学生证" aria-label="翻看 Victor 的学生证"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><circle cx="8" cy="11" r="2"/><path d="M5 17q3-5 6 0m3-6h5m-5 4h4M9 3h6"/></svg><span>学生证</span></button><a class="jump" title="走出书房，前往项目经历" href="index.html#experience" target="_parent">走出书房 ↗</a></div></header>
 <main id="stage">
-<canvas id="scene" aria-label="拖动空白处环视，点击浇花、开柜、抽书阅读，拖动杯子或橙子拿起，滚轮转动，松手放回，室内点击地面或用 WASD、方向键行走，拖动转头，0 复位，M 打开留言板" tabindex="0"></canvas>
+<canvas id="scene" aria-label="拖动空白处环视，拨挂钟调时间、点击灯具开关灯、拖动窗帘，点击浇花、开柜、抽书阅读，拖动杯子或橙子拿起，滚轮转动，松手放回，室内点击地面或用 WASD、方向键行走，拖动转头，0 复位，M 打开留言板" tabindex="0"></canvas>
+<aside id="daylight" aria-label="书房光影">
+ <button id="dayToggle" aria-controls="dayPanel" aria-expanded="false" aria-label="调节书房时间、灯光和窗帘"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><g class="sun84"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m-15.6 0 1.5-1.5M18.3 5.7l1.5-1.5"/></g><path class="moon84" d="M20 15.3A9.5 9.5 0 018.7 3.6 9.1 9.1 0 1020 15.3Z"/></svg><time>16:30</time><span aria-hidden="true"></span></button>
+ <div id="dayPanel" hidden>
+  <div class="panelHead"><b>书房时光</b><button id="sync84">同步现在</button><button id="dayClose" aria-label="收起光影设置">×</button></div>
+  <input id="hour84" aria-label="书房时间" type="range" min="0" max="1439" step="1" value="990">
+  <div class="presets84"><button data-hour="435">清晨</button><button data-hour="990">午后</button><button data-hour="1085">黄昏</button><button data-hour="1260">夜晚</button></div>
+  <div class="switches84">
+   <button data-switch="11"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0ZM12 12v9m-6 0h12M17 12v4"/></svg>台灯</button>
+   <button data-switch="46"><svg viewBox="0 0 24 24"><path d="M6 3h12M12 3v5M3 9h18c-1 11-17 11-18 0ZM12 19v2"/></svg>顶灯</button>
+   <button data-switch="13"><svg viewBox="0 0 24 24"><path d="M2 3h20M4 4v16h5l-2-8q4-4 4-8m9 0v16h-5l2-8q-4-4-4-8"/></svg>窗帘</button>
+  </div>
+  <label for="drape84">合拢<input id="drape84" type="range" min="0" max="100" value="100" aria-label="窗帘打开程度">敞开</label>
+ </div>
+ <div id="hint84" hidden><button id="try84"></button><button id="skip84" aria-label="关闭光影引导">×</button></div>
+</aside>
+
 <div id="welcome"><button id="lights" aria-label="作品光圈" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 4Q13 11 20 12Q13 13 12 20Q11 13 4 12Q11 11 12 4" fill="currentColor"/></svg></button><span>欢迎探索我的世界</span></div>
 <div id="pace56" role="group" aria-label="室内行走"><button data-walk="w" aria-label="向前走" title="前进 W / ↑">↑</button><button data-walk="a" aria-label="向左走" title="左移 A / ←">←</button><button data-walk="s" aria-label="向后走" title="后退 S / ↓">↓</button><button data-walk="d" aria-label="向右走" title="右移 D / →">→</button></div>
 <button hidden id="rise">↑　起身</button><button hidden id="pause">Ⅱ　暂停唱片</button>
@@ -13,4 +29,4 @@
 <section id="catalog" hidden><div id="grid"></div></section>
 
 <dialog><div class="bar"><b></b><button id="close" aria-label="关闭">×</button></div><article></article></dialog>
-<script src="three.min.js"></script><script src="data.js?v=80"></script><script src="four.js?v=71"></script><script src="studio.js"></script><script src="objects.js"></script><script src="study.js?v=83"></script><script src="notes.js"></script><script src="viewer.js?v=83"></script></body></html>
+<script src="three.min.js"></script><script src="data.js?v=80"></script><script src="four.js?v=71"></script><script src="studio.js"></script><script src="objects.js"></script><script src="study.js?v=84"></script><script src="notes.js"></script><script src="viewer.js?v=84"></script></body></html>
