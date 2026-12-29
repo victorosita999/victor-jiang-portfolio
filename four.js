@@ -1,6 +1,6 @@
 (()=>{
 const apps=[
- ['见微新闻工作台','新闻核查','查一条气候融资新闻，逐句对照原文、出处和修改建议。离线体验收录了 4 条核稿结果、90 条文档题录与 8 组统计指标。','jianwei/index.html','#285079','<circle cx="21" cy="21" r="13"/><path d="m31 31 10 10M14 21l5 5 9-10"/>',[['展示海报','jianwei/poster.jpg'],['易拉宝','jianwei/rollup.jpg']]],
+ ['核界新闻核稿台','新闻核查','核界 1.0 交互回放。点选原稿中的主张，对照证据并查看采纳与撤销修改后的结果。案例库提供 7 篇样稿和两种核查记录。','jianwei/index.html?v=86','#075c49','<circle cx="21" cy="21" r="13"/><path d="m31 31 10 10M14 21l5 5 9-10"/>',[['展示海报','jianwei/poster.jpg'],['易拉宝','jianwei/rollup.jpg']]],
  ['小小新闻官','新闻选题','面向少儿报纸编辑的新闻发现工具。用历史样本试试关键词检索、栏目筛选和收藏，再对照原版页面看一次选题流程。','edition/news.html','#ed7940','<rect x="7" y="8" width="33" height="32" rx="5"/><path d="M14 16h19M14 23h7v9h-7zM27 23h6m-6 8h6"/>',[['实时选题','news1.webp'],['热搜选题','news2.webp'],['信源导航','news4.webp']]],
  ['安心长伴','微信小程序','面向老年人的慢性病管理原型，记录血糖和血压，查看趋势并设置提醒。体验时请使用示例数据。','care/index.html','#409784','<path d="M24 40C3 26 3 17 10 11q7-6 14 2 7-8 14-2c7 6 7 15-14 29ZM8 24h10l4-6 4 12 4-6h10"/>',[['血糖录入','care04.webp'],['血压趋势','care07.webp']]],
  ['知音·江城长歌','数字文旅','从一段琴声进入武汉，循着知音故事探索龟山、晴川阁与江滩。打开声音，听沿途的城市实录。','zhiyin.html','#38798c','<path d="M21 33V12l17-4v21M21 19l17-4"/><ellipse cx="15" cy="34" rx="6" ry="5"/><ellipse cx="32" cy="30" rx="6" ry="5"/>',[['网站封面','zhiyin.webp']]],
@@ -46,7 +46,7 @@ const awards=[
  [5,'第九届全国大学生赛艇锦标赛','甲组男子四人双桨 500 米第一名'],[6,'第九届全国大学生赛艇锦标赛','丙组男子四人双桨 1000 米第二名'],[7,'第九届全国大学生赛艇锦标赛','优秀运动员'],[null,'《少年新闻报》','实习证明']
 ].map(([i,n,d])=>[n,i===null?'实习记录':'荣誉与奖项',d,i===null?'edition/7.webp':'honors/'+i+'.webp']);
 projects.splice(0,projects.length,
- {t:5,name:'我的应用桌面',key:'编程作品',kind:'5 个应用',year:'编程与交互',text:'在电脑桌面打开新闻工作台、选题工具、健康管理小程序、数字文旅网站和无障碍宿舍原型。',bg:'#c6e0d4',action:'打开电脑'},
+ {t:5,name:'我的应用桌面',key:'编程作品',kind:'5 个应用',year:'编程与交互',text:'在电脑桌面打开核界新闻核稿台、选题工具、健康管理小程序、数字文旅网站和无障碍宿舍原型。',bg:'#c6e0d4',action:'打开电脑'},
  {t:7,name:'影像放映室',key:'视频作品',kind:'14 个节目',year:'剪辑与影像',text:'跟着雪龙号去南极，看看全景影像如何拼接，或从十期「狐说」导读和两支广告短片中选一部。',bg:'#f5d3ad',action:'打开电视'},
  {t:1,name:'图文作品集',key:'图文作品',kind:'20 篇图文',year:'写作与设计',text:'从产品需求文档、报纸稿件和校园推文，到平面广告与研究报告，一页读一件作品。',bg:'#f4e4bd',action:'翻开图文书'},
  {t:9,name:'荣誉相册',key:'荣誉相册',kind:'11 组证明',year:'荣誉与经历',text:'十三页记录学科竞赛、校园活动、赛艇比赛与实习。赛艇的三个奖项各有一页证书。',bg:'#dce7c9',action:'翻开相册'}
@@ -108,6 +108,7 @@ function desktop(host){
   win.querySelector('.min51').onclick=()=>{minimize();pins[i].focus()};
   win.querySelector('.back50').onclick=()=>{wins.delete(i);win.remove();sync();pins[i].focus()};
   mode.onclick=()=>{const full=win.classList.toggle('full51');mode.setAttribute('aria-label',full?'还原':'最大化');mode.title=mode.getAttribute('aria-label')};
+  if(i===0 && innerWidth>680)mode.click();
   bar.ondblclick=e=>{if(!e.target.closest('button'))mode.click()};
   let grab;
   bar.onpointerdown=e=>{

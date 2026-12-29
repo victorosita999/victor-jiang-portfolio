@@ -40,7 +40,7 @@ const projects=[
 {t:2,name:'小小新闻官',key:'自动选题',kind:'网站开发',year:'2026.08',bg:'#b6d8b8',cover:'news1',type:'screen',text:'在《少年新闻报》实习时，找一个适合小读者的选题，往往要打开十几个网站。我把分散的新闻栏目、热搜和搜索入口放到了同一张工作台上。',more:`<h3>从信源到候选选题</h3><p>我独立设计并开发了前后端。采集时按栏目区分信源，清洗数据后分类入库。编辑可以在实时选题里按类别缩小范围，再用关键词检索补充线索。遇到暂时用不上的新闻，也能先存进收藏。</p><h3>页面实录</h3>`+['实时选题','热搜选题','信源导航'].map((n,i)=>'<a target="_blank" href="projects/news'+[1,2,4][i]+'.webp"><img class="shot" alt="'+n+'" src="projects/news'+[1,2,4][i]+'.webp"></a>').join('')},
 {...redBridge,t:1},
 {t:3,name:'登船雪龙',key:'科考船视频',kind:'交互视频',year:'南极科考',bg:'#c7e1ee',cover:'snow/assets/cover.jpg',text:'跟着雪龙号抵达南极卸货现场。你可以在第一视角的航程中暂停、观察，跟着画面中的交互提示认识船上的设备和作业流程。',more:`<p>《登船雪龙：我在南极卸货现场》有两种看法。进入互动版参与探索，或直接观看下面的连续影像。</p>`+external('snow/index.html','进入交互短视频')+`<video aria-label="雪龙号视频" playsinline controls preload="none" poster="projects/snow/assets/cover.jpg" src="projects/snow/assets/video.mp4"></video>`},
-{t:5,name:'G20 新闻核稿台',key:'国际新闻',kind:'产品策划',year:'Media Buddy',bg:'#cfddec',text:'同一个经济指标，英文原文、中文稿件和配图里的单位一致吗？我把国际报道里容易出错的细节，放在编辑核稿的操作流程中。',more:`<h3>围绕重大议题的核稿流程</h3><p>这是 Media Buddy for G20 平台策划中的核稿场景。面对多语种来源，先定位稿件中的具体主张，再对照材料核实数字、时间、机构名称和术语，最后由编辑决定保留或退回。</p><h3>项目视觉</h3>`+gallery([['g20','蓝色方案'],['g20b','暖色方案']])},
+{t:5,name:'核界新闻核稿台',key:'多语种核稿',kind:'新闻核查',year:'2026.12',bg:'#d3e0d7',text:'“全球货物实际贸易量预计增长 18%”这句话错在哪里？点击原稿中的数字，对照联合国贸发会议的英文原文，区分贸易额与实际贸易量。采纳修订后，还能查看哪些关联表述需要复核。',more:external('jianwei/index.html?v=86','打开核稿台')},
 {t:4,name:'安心长伴',key:'慢病护理',kind:'微信小程序',year:'2026.09 — 11',bg:'#cfe5d6',cover:'care04',type:'double',text:'为老年人设计的慢性病管理小程序。把记录血糖、回看趋势和设置提醒变成每天都容易找到的操作。',more:`<h3>从今天的记录开始</h3><p>作为项目负责人，我完成了适老化交互设计和可操作的原型，打通本地与云端的存储和查询。外部健康信息库和药物可靠性查询库仍在建设中。体验原型时请使用示例数据。</p>`+external('care/index.html','体验离线原型')+gallery([['care03','今日记录'],['care04','血糖录入'],['care06','血糖趋势'],['care07','血压趋势'],['care09','提醒列表']])},
 {t:6,name:'知音·江城长歌',key:'知音文旅',kind:'数字文旅',year:'交互网站',bg:'#ead6b5',cover:'zhiyin',text:'以高山流水的知音故事为起点，沿着武汉的山水与街巷，听一听这座城市。实景影像、声音与地方文化在同一段旅程中交汇。',more:`<h3>循声游江城</h3><p>从琴声进入地图，循着路线探索龟山、晴川阁与江滩。建议打开声音，留意场景里的城市实录。</p>`+external('zhiyin.html','打开数字文旅网站')+`<img class="shot" src="projects/zhiyin.webp" alt="知音江城长歌封面">`},
 {t:7,name:'「狐说」导读视频',key:'导读视频',kind:'视频剪辑',year:'2026.03 — 05',bg:'#d4e8b8',cover:'read30',text:'为武汉大学「狐说」公众号制作 11 条稿件导读视频。这里选出 10 条，从数字鸿沟到社交头像，用短视频把读者带到长文章的第一个问题。',more:`<label for="videoPick">选择一期导读</label><select id="videoPick">`+videos.map((v,i)=>'<option value="'+i+'">'+('0'+(i+1)).slice(-2)+'　'+v+'</option>').join('')+`</select><video aria-label="狐说视频" poster="projects/read30.webp" playsinline controls preload="metadata" src="projects/read30.mp4"></video>`},
@@ -59,14 +59,15 @@ const experiences=(()=>{
    bg:'radial-gradient(ellipse at 45% 10%,#ffede3,#f0c3b9 90%)',layout:'bridgePhone',images:['bridge/fig21.webp','bridge/fig24.webp','bridge/fig27.webp'],
    text:'刷到一条英文评论，读懂了却不知道怎么回。我们分析了小红书和 B 站的 6,279 条记录，把语境释义、评论试写等 7 项功能写进产品需求文档，并用高保真原型完成了 16 组交互验收。',
    link:['阅读完整 PRD','bridge/index.html'],project:redBridge},
-  {key:'核界·见微',name:'核界·见微',title:'新闻审稿台',role:'多语种新闻核查',date:'2026.12',
-   bg:'linear-gradient(132deg,#d5e2eb,#a2bbd2)',layout:'pressPrint',images:['jianwei/poster.jpg','jianwei/rollup.jpg'],
-   text:'原文说“承诺提供”的资金，能写成“已拨付”吗？核界·见微把稿件拆成单句，让编辑对照英文原文，核实年份、金额和承诺状态，再决定怎样改稿。',
-   link:['体验逐句核稿','jianwei/index.html'],
-   body:external('jianwei/index.html','打开审稿台')+
-    '<h3>一条气候融资新闻，四次核对</h3><p>在 COP29 样稿里，试着点选“已拨付”那一句。右侧会显示英文证据、发布机构和原文位置，并建议改成“承诺提供”。另三句分别展示了年份不一致、数值与单位相符，以及缺少直接出处的情况。</p>'+
-    '<h3>查证一条数据的来历</h3><p>打开见微云库，按发布方或专题筛选文档，再按地区和年份核对统计指标。离线演示使用 4 条核稿结果、90 条文档题录和 8 组统计指标，供体验编辑复核流程。</p>'+
-    '<h3>核界 G20 项目视觉</h3><div class="pressGallery">'+[['poster','展示海报'],['rollup','易拉宝']].map(([id,label])=>'<a href="projects/jianwei/'+id+'.jpg" target="_blank" rel="noopener"><img alt="'+label+'" src="projects/jianwei/'+id+'.jpg"><b>'+label+' ↗</b></a>').join('')+'</div>'},
+  {key:'核界',name:'核界',title:'多语种新闻核稿台',role:'新闻核查与编辑复核',date:'2026.12',
+   bg:'linear-gradient(132deg,#e8eee8,#c3d4c7)',layout:'desk86',images:['jianwei/desk86.webp'],
+   text:'“全球货物实际贸易量预计增长 18%”这句话错在哪里？点击原稿中的数字，对照联合国贸发会议的英文原文，区分贸易额与实际贸易量。采纳修订后，还能查看哪些关联表述需要复核。',
+   link:['打开核稿台','jianwei/index.html?v=86'],
+   body:external('jianwei/index.html?v=86','打开核稿台')+
+    '<h3>从原稿追到证据</h3><p>核界把稿件拆成可核查的主张。左侧保留原稿，中间展示证据路径，右侧标出原文位置和修改依据。核查结果区分事实错误、待补证据和证据支持，最终由编辑决定是否改稿。</p>'+
+    '<h3>一个数字，三次对照</h3><p>在贸易简报里，对照 18% 和约 4% 分别描述的统计口径，再切换原稿、采纳后与撤销后，查看修改怎样影响其他主张。打开实机演示，还可以看核界怎样在公交月报中定位到青石线四月客流的错误单元格。</p>'+
+    '<p>作品集采用核界 1.0 的交互回放。案例库收录 7 篇样稿，可切换本地核查与 DeepSeek 实测记录。回放不上传稿件，也不发起实时核查。</p>'+
+    '<h3>早期项目海报</h3><div class="pressGallery">'+[['poster','展示海报'],['rollup','易拉宝']].map(([id,label])=>'<a href="projects/jianwei/'+id+'.jpg" target="_blank" rel="noopener"><img alt="'+label+'" src="projects/jianwei/'+id+'.jpg"><b>'+label+' ↗</b></a>').join('')+'</div>'},
   {key:'登船雪龙',name:'登船雪龙',title:'我在南极卸货现场',role:'交互短视频',date:'南极科考',
    bg:'#c7e1ee',layout:'movie',images:['snow/assets/cover.jpg'],
    text:'一船物资到了南极，怎么从船舱运到岸上？我把卸货流程做成一段第一视角的互动航程。跟着镜头登上雪龙号，停下来观察甲板上的设备，再继续看它们怎样配合完成卸货。',
