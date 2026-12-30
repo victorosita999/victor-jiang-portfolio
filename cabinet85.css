@@ -157,3 +157,15 @@ dialog.cv89{width:min(920px,96vw);max-width:96vw;max-height:94dvh;background:#f9
  .cv89 .cvLinks [download]{padding-inline:8px;height:30px}
  .cv89 #close{width:28px;height:28px}
 }
+
+#hoverCard.touch90,.touchLabel90{pointer-events:none;max-width:min(280px,calc(100vw - 16px));width:max-content;line-height:1.5;box-shadow:0 5px 20px #38231442,0 1px 3px #49281938;background:#fff1d7;color:#482e1d;border:1px solid #e7cba4;border-radius:15px;z-index:100}
+#hoverCard.touch90{padding:10px 15px;gap:3px}
+#hoverCard.touch90 span{font-size:13px;color:#755336}
+.touchLabel90{position:fixed;padding:9px 14px;font-size:14px}
+body:has(#hoverCard.touch90:not([hidden])) #hint84{visibility:hidden}
+@media(pointer:coarse),(any-pointer:coarse){
+ #scene,.triangles button,button[title]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+ .triangles button{touch-action:none}
+ #starLog>b:after{display:block;content:'长按物品看提示，轻点互动';font-size:12px;color:#865e3e;margin-top:5px;font-weight:400}
+}
+@media(max-width:400px){.slots .prize{width:17px;height:17px}.tally{gap:5px;padding-inline:8px}}

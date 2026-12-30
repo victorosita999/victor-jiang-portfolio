@@ -7,7 +7,7 @@ function dialogFor(t){
  hide();if(!record.paused)disc(false);
  const p=projects.find(i=>i.t===t);$('.bar b').textContent=p.name;
  dialog.setAttribute('aria-label',p.name);openCollection(t,$('article'));
- dialog.showModal();if(inRoom())exploration.visit(t);dialog.scrollTop=0;$('#close').focus({preventScroll:true})
+ dialog.showModal();exploration.visit(t);dialog.scrollTop=0;$('#close').focus({preventScroll:true})
 }
 $('#close').onclick=()=>dialog.close();dialog.onclose=()=>{if(!dialog.open){if([1,9].includes(grip?.id))letGo();$('article').replaceChildren();refresh()}};
 dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
@@ -62,7 +62,7 @@ let saved=null,gesture=null,walk=V(0,3.74,2.88),offset=V(),renderSpan=10;
 const labels=new Map(projects.map(p=>[p.t,p]));
 // Study exploration. One award per collection, only once its dialog opens.
 const exploration=(()=>{
- const ids=[5,7,1,9],names=['电脑','电视','图文书','荣誉相册'];
+ const ids=[5,7,1,9,8],names=['电脑','电视','图文书','荣誉相册','学生证'];
  const key='victor.study.stars.v1';
  function read(){
   try{const a=JSON.parse(localStorage.getItem(key));return new Set(ids.filter(t=>Array.isArray(a)&&a.includes(t)))}catch{return new Set()}
@@ -115,10 +115,10 @@ const exploration=(()=>{
   const total=found.size,full=total===ids.length;
   if(!full)guide.hidden=true;
   hud.classList.toggle('complete',full);
-  tally.querySelector('strong').textContent=total+' / 4';
+  tally.querySelector('strong').textContent=total+' / '+ids.length;
   tally.querySelector('b').textContent=full?'已集齐':'书房集星';
-  tally.setAttribute('aria-label','书房集星，已收集 '+total+' 颗，共 4 颗，查看探索记录');
-  log.querySelector('b').textContent=full?'四颗星星都找到了！':'点击三角或物品，每处可收集一颗星';
+  tally.setAttribute('aria-label','书房集星，已收集 '+total+' 颗，共 5 颗，查看探索记录');
+  log.querySelector('b').textContent=full?'五颗星星都找到了！':'看完四个作品集和学生证，点亮光路';
   showRoute.hidden=replay.hidden=!full;
   [...log.querySelectorAll('li')].forEach((row,i)=>{
    const got=found.has(ids[i]);slots[i].classList.toggle('lit',got);row.classList.toggle('lit',got);
@@ -126,7 +126,7 @@ const exploration=(()=>{
    const mark=marks.get(ids[i]);
    if(mark){
     mark.classList.toggle('visited',got);
-    mark.setAttribute('aria-label',labels.get(ids[i]).action+'，'+(got?'已收集星星':'探索并获得星星'))
+    mark.setAttribute('aria-label',(ids[i]===8?'学生证 · 查看简历':labels.get(ids[i]).action)+'，'+(got?'已收集星星':'探索并获得星星'))
    }
   })
  }
@@ -136,7 +136,7 @@ const exploration=(()=>{
  }
  replay.onclick=()=>{exitTrail.reset();clearFx();pending=0;found.clear();save();paint();toggle(false);refresh();tally.focus({preventScroll:true})};
  window.addEventListener('storage',e=>{if(e.key===key){found=read();pending=0;exitTrail.reset();clearFx();paint();refresh()}});
- for(const t of [...ids,8]){
+ for(const t of ids){
   const btn=document.createElement('button');
   btn.type='button';
   if(t===8){btn.dataset.resume='true';btn.setAttribute('aria-label','学生证 · 查看简历')}
@@ -145,7 +145,8 @@ const exploration=(()=>{
   btn.style.setProperty('--lag',(-.37*marks.size)+'s');
   btn.onclick=()=>{if(!drag&&!grip&&!dialog.open&&inRoom()&&!btn.hidden&&!layer.hidden){stride.cancel();act(t)}};
   btn.onpointerenter=e=>{if(e.pointerType!=='touch')peek(e,t)};
-  btn.onpointerleave=hide;
+  btn.onpointerdown=e=>touchHint.begin(e,t,btn);
+  btn.onpointerleave=e=>{if(e.pointerType!=='touch')hide()};
   layer.append(btn);marks.set(t,btn)
  }
  paint();
@@ -153,8 +154,8 @@ const exploration=(()=>{
   toggle(false);clearFx();
   if(!ids.includes(t)||found.has(t))return;
   found.add(t);save();paint();pending=t;
-  const all=found.size===4;
-  reward.innerHTML=star+'<b>'+(all?'四颗星星集齐啦！':names[ids.indexOf(t)]+'  +1 星')+'</b><span>'+found.size+' / 4</span>';
+  const all=found.size===ids.length;
+  reward.innerHTML=star+'<b>'+(all?'五颗星星集齐啦！':names[ids.indexOf(t)]+'  +1 星')+'</b><span>'+found.size+' / '+ids.length+'</span>';
   reward.hidden=false;
   timeout=setTimeout(()=>reward.hidden=true,2200)
  }
@@ -172,7 +173,7 @@ const exploration=(()=>{
    f.animate([{transform:at(dx,dy,-24,.35),opacity:0},{transform:at(dx,dy,10,1.15),opacity:1,offset:.25},{transform:at((dx+tx)/2,Math.max(32,(dy+ty)/2-65),-14,1),offset:.63},{transform:at(tx,ty,0,.49)}],{duration:880,easing:'ease-in-out'}).onfinish=()=>f.remove()
   }
   slot.classList.add('shine');slot.style.animationDelay=fly?'800ms':'0ms';
-  if(found.size===4)exitTrail.reveal(true)
+  if(found.size===ids.length)exitTrail.reveal(true)
  }
  function place(active){
   layer.hidden=!active;
@@ -210,10 +211,10 @@ const exploration=(()=>{
 const exitTrail=(()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let mesh,lastStart=null,chair=null,turn=null,started=0,timer=0,first=true,paused=false;
- const sound=new Audio('guide87.wav');sound.preload='none';sound.volume=.85;
+ const sound=new Audio('guide87.wav?v=90');sound.preload='none';sound.volume=.85;
  const note=document.createElement('aside');
  note.id='route87';note.hidden=true;
- note.innerHTML='<div role="status"><b>四颗星星集齐啦！</b><span>沿着光路推开房门，来看看我的项目经历吧。</span></div><button class="say87" aria-label="播放语音提示"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button><button class="follow87">跟随光路 ↗</button>';
+ note.innerHTML='<div role="status"><b>五颗星星集齐啦！</b><span>沿着光路推开房门，来看看我的项目经历吧。</span></div><button class="say87" aria-label="播放语音提示"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button><button class="follow87">跟随光路 ↗</button>';
  stage.append(note);
  const speaker=note.querySelector('.say87'),line=note.querySelector('span');
  const text=line.textContent;
@@ -307,9 +308,9 @@ const exitTrail=(()=>{
   order.needsUpdate=true;mesh.count=count;mesh.instanceMatrix.needsUpdate=true
  }
  function draw(){
-  const active=!paused&&inRoom()&&exploration.complete&&!dialog.open&&!grip&&!document.hidden&&stage.clientWidth>0;
+  const active=!paused&&inRoom()&&exploration.complete&&!exploration.pending&&!dialog.open&&!grip&&!document.hidden&&stage.clientWidth>0;
   if(!active){if(mesh)mesh.visible=false;return}
-  if(first&&!departure&&!exploration.pending)reveal(false);
+  if(first&&!departure)reveal(false);
   if(!mesh)create();
   if(!departure&&(!lastStart||walk.distanceTo(lastStart)>.34||!chair.equals(room.userData.extras[16].node.position)))route();
   mesh.visible=true;
@@ -627,7 +628,10 @@ const climate=(()=>{
  });
  return {
   init(){ready=true;update()},
-  enter(){show(false);if(!cycle&&mod(dest.time)===990)suggest('点挂钟，看看黄昏',next,1350)},
+  enter(){show(false);if(!cycle&&mod(dest.time)===990){
+   if(matchMedia('(pointer:coarse)').matches)suggest('长按物品看提示，轻点互动',dismiss,1350);
+   else suggest('点挂钟，看看黄昏',next,1350)
+  }},
   toggle,next,dismiss,
   get closed(){return cur.drape>.97},
   dragTime(angle){time(cur.time+angle*360/Math.PI,true)},
@@ -1212,7 +1216,7 @@ function renderHand(){
  renderer.autoClear=false;renderer.clearDepth();renderer.render(handScene,handCam);renderer.autoClear=true
 }
 function hide(){
- if(hover)exploration.focus(0);hover=0;tip.hidden=true;canvas.style.cursor='grab';
+ if(hover)exploration.focus(0);hover=0;tip.hidden=true;tip.classList.remove('touch90');canvas.style.cursor='grab';
 }
 function go(to){
  cancelReading();
@@ -1284,7 +1288,7 @@ function inspectPass(){
  dialog.addEventListener('close',()=>{
   links.remove();host.classList.remove('enlarged');dialog.classList.remove('cv89')
  },{once:true});
- dialog.showModal();host.scrollTop=host.scrollLeft=0;$('#close').focus({preventScroll:true})
+ dialog.showModal();exploration.visit(8);host.scrollTop=host.scrollLeft=0;$('#close').focus({preventScroll:true})
 }
 function startExit(){
  cancelReading();
@@ -1342,6 +1346,7 @@ $('.jump').onclick=e=>{e.preventDefault();startExit()};
 window.addEventListener('message',e=>{
  if(!embedded||e.source!==parent)return;
  if(e.data==='victor:leave'){
+  touchHint.cancel();
   exitTrail.pause();
   cancelReading();
   cancelExit();stride.cancel();if(dialog.open)dialog.close();putAway();
@@ -1415,15 +1420,94 @@ function hit(e){
  }
  return 0
 }
+// A tap still activates. A stationary touch previews without committing the action.
+const touchHint=(()=>{
+ let press=null,timeout=0,fade=0,skip=null;
+ const floating=document.createElement('div');
+ floating.className='touchLabel90';floating.hidden=true;floating.setAttribute('role','status');
+ function dismiss(){
+  clearTimeout(fade);floating.hidden=true;
+  if(tip.classList.contains('touch90'))hide()
+ }
+ function cancel(){
+  clearTimeout(timeout);press=null;dismiss()
+ }
+ function place(el,x,y,rect){
+  const w=el.offsetWidth,h=el.offsetHeight;
+  const above=y-rect.top-h-51;
+  el.style.left=bound(x-rect.left-w/2,8,rect.width-w-8)+'px';
+  el.style.top=bound(above>8?above:y-rect.top+59,8,rect.height-h-8)+'px'
+ }
+ function begin(e,id,button=null){
+  if(!e.isPrimary||e.pointerType!=='touch'||(!id&&!button))return;
+  const p=press={pointer:e.pointerId,x:e.clientX,y:e.clientY,button,shown:false};
+  timeout=setTimeout(()=>{
+   if(press!==p||gesture||departure||button?.hidden)return;
+   if(id){
+    if(!inRoom()||grip||stride.walking||dialog.open||drag?.moved||(!button&&drag?.id!==p.pointer))return;
+    showInfo(e,id,true);
+    if(tip.hidden)return;
+    place(tip,p.x,p.y,stage.getBoundingClientRect())
+   }else{
+    if(!button.isConnected)return;
+    floating.textContent=button.title;
+    (dialog.open?dialog:document.body).append(floating);
+    floating.hidden=false;
+    place(floating,p.x,p.y,{left:0,top:0,width:innerWidth,height:innerHeight})
+   }
+   p.shown=true
+  },300)
+ }
+ document.addEventListener('pointerdown',e=>{
+  cancel();skip=null;
+  if(e.pointerType!=='touch')return;
+  const button=e.target.closest('button[title]:not([data-walk])');
+  if(button&&button.title)begin(e,0,button)
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(press&&e.pointerId===press.pointer&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)cancel()
+ },true);
+ document.addEventListener('pointerup',e=>{
+  if(!press||press.pointer!==e.pointerId)return;
+  const p=press;clearTimeout(timeout);press=null;
+  if(!p.shown)return;
+  if(p.button)skip=p.button;
+  else if(drag?.id===p.pointer)drag.preview=true;
+  fade=setTimeout(dismiss,2100)
+ },true);
+ document.addEventListener('click',e=>{
+  if(skip&&skip.contains(e.target)&&e.detail!==0){
+   skip=null;e.preventDefault();e.stopImmediatePropagation()
+  }
+ },true);
+ document.addEventListener('contextmenu',e=>{
+  if(press||e.target.closest('.triangles,button[title]'))e.preventDefault()
+ });
+ document.addEventListener('pointercancel',cancel,true);
+ document.addEventListener('visibilitychange',cancel);
+ window.addEventListener('blur',cancel);
+ window.addEventListener('resize',cancel);
+ dialog.addEventListener('close',cancel);
+ dialog.addEventListener('beforetoggle',cancel);
+ return {begin,cancel}
+})();
+
 function peek(e,marker=0){
  if(!renderer||departure||stride.walking||drag||grip||gesture||dialog.open||e.pointerType==='touch'||mode==='shelf')return;
  const id=marker||hit(e);if(!id){hide();return}
+ showInfo(e,id,false)
+}
+function showInfo(e,id,isTouch){
  const p=labels.get(id)||room.userData.extras[id];
- if(hover!==id||tip.hidden){
+ if(!p){hide();return}
+ const changed=tip.classList.contains('touch90')!==isTouch;
+ tip.classList.toggle('touch90',isTouch);
+ if(hover!==id||tip.hidden||changed){
   tip.querySelector('b').textContent=p.name;
-  tip.querySelector('span').textContent=labels.has(id)?p.kind+' · '+data[id][0]:p.kind;
+  tip.querySelector('span').textContent=labels.has(id)?p.kind+(isTouch?' · 轻点打开':p.name===data[id][0]?'':' · '+data[id][0]):isTouch&&canCarry(id)?'轻点拿起 · 拖动把玩':p.kind;
   tip.hidden=false;hover=id;exploration.focus(id);canvas.style.cursor=canCarry(id)||isSlide(p)||id===12||id===13?'grab':'pointer'
  }
+ if(isTouch)return;
  const r=stage.getBoundingClientRect(),h=tip.offsetHeight,w=tip.offsetWidth;
  const left=e.clientX-r.left,top=e.clientY-r.top;
  tip.style.left=bound(left-w/2,8,r.width-w-8)+'px';
@@ -1484,7 +1568,8 @@ canvas.onpointerdown=e=>{
  const id=hit(e);
  drag={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY,t:id,pan:e.shiftKey||e.button===1,orbit:e.altKey||e.button===2};
  drag.free=e.ctrlKey||e.metaKey;
- if(canCarry(id)&&!drag.pan&&!drag.orbit){
+ if(e.pointerType==='touch')touchHint.begin(e,id);
+ else if(canCarry(id)&&!drag.pan&&!drag.orbit){
   const held=drag;
   setTimeout(()=>{if(drag!==held||held.moved||grip||gesture||!inRoom())return;
    grabItem(id,e);held.moved=held.inspect=true;moveHeld(e,0,0)
@@ -1510,7 +1595,7 @@ canvas.onpointermove=e=>{
  }
  if(!drag||e.pointerId!==drag.id)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+ if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?9:5))return;
  if(drag.pullBook||handleHand(e,dx,dy))return;
  if(!drag.moved&&inRoom()&&canCarry(drag.t)&&!drag.orbit&&!drag.pan){
   grabItem(drag.t,e);drag.inspect=true
@@ -1526,7 +1611,9 @@ function stop(e){
  if(!touches.delete(e.pointerId))return;
  if(gesture){if(touches.size<2)gesture=null;refresh();return}
  if(!drag||drag.id!==e.pointerId)return;
- const d=drag;drag=null;hide();refresh();
+ const d=drag;drag=null;
+ if(d.preview){refresh();return}
+ hide();refresh();
  if((d.inspect||d.pullBook)&&stride.picking&&e.type!=='pointerup')stride.cancel();
  if(d.inspect&&grip){
   if([1,9].includes(d.t)&&e.type==='pointerup'){
@@ -1549,7 +1636,7 @@ function stop(e){
  }
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=stop;
-canvas.onpointerleave=hide;
+canvas.onpointerleave=e=>{if(e.pointerType!=='touch')hide()};
 window.addEventListener('blur',()=>{if(drag?.hand&&room.userData.extras[drag.t]?.type==='reading')slide(room.userData.extras[drag.t],0);if(grip&&!dialog.open)putAway();drag=gesture=null;touches.clear();hide()});
 window.addEventListener('scroll',hide,{passive:true});
 canvas.addEventListener('wheel',e=>{

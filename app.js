@@ -36,6 +36,10 @@ function body(el,area,click){
  active=b;b.drag=true;b.pid=e.pointerId;b.start=[e.clientX,e.clientY];b.last=[...b.start,performance.now()];b.base=[b.x,b.y];b.moved=false;b.vx=b.vy=0;b.el.style.zIndex='8';b.downAt=performance.now();b.maxPress=0;
  if(b.kind!==0){b.air=0;b.va=0;el.removeAttribute('data-launched')}
  if(b.kind!==undefined){
+   if(e.pointerType==='touch'){
+    clearTimeout(b.hint);
+    b.hint=setTimeout(()=>{if(active===b&&!b.moved)toast(b.el.title)},300)
+   }
    b.push=[-.31,0,-.15,0][b.kind];b.vel=0;
    if(b.kind===0)b.stretch=0;
    b.el.classList.add('playing');
@@ -59,7 +63,7 @@ function body(el,area,click){
  }
  b.last=[e.clientX,e.clientY,performance.now()]
  });
- function release(e){if(active!==b||e.pointerId!==b.pid)return;active=null;b.drag=false;el.style.zIndex='';
+ function release(e){if(active!==b||e.pointerId!==b.pid)return;clearTimeout(b.hint);active=null;b.drag=false;el.style.zIndex='';
  if(b.kind!==undefined){
   b.el.classList.remove('playing');
   if(e.type==='pointerup')activateProp(b);
