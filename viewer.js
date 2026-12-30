@@ -47,6 +47,7 @@ function init(){
  for(const e of Object.values(room.userData.extras))if(e.type==='reading'){
   e.reading=readings[page++];e.name=e.reading[1];e.rest=e.node.position.clone()
  }
+ room.userData.extras[8].kind='查看简历 · 下载 PDF';
  notesBoard.init(room.userData.papers,refresh);
  const floor=shadow(scene,0,-.435,1.15,23,22);room.add(floor);
  renderer.shadowMap.autoUpdate=false;
@@ -135,9 +136,12 @@ const exploration=(()=>{
  }
  replay.onclick=()=>{exitTrail.reset();clearFx();pending=0;found.clear();save();paint();toggle(false);refresh();tally.focus({preventScroll:true})};
  window.addEventListener('storage',e=>{if(e.key===key){found=read();pending=0;exitTrail.reset();clearFx();paint();refresh()}});
- for(const t of ids){
+ for(const t of [...ids,8]){
   const btn=document.createElement('button');
-  btn.type='button';btn.dataset.work=t;btn.hidden=true;btn.innerHTML=triangle;
+  btn.type='button';
+  if(t===8){btn.dataset.resume='true';btn.setAttribute('aria-label','学生证 · 查看简历')}
+  else btn.dataset.work=t;
+  btn.hidden=true;btn.innerHTML=triangle;
   btn.style.setProperty('--lag',(-.37*marks.size)+'s');
   btn.onclick=()=>{if(!drag&&!grip&&!dialog.open&&inRoom()&&!btn.hidden&&!layer.hidden){stride.cancel();act(t)}};
   btn.onpointerenter=e=>{if(e.pointerType!=='touch')peek(e,t)};
@@ -177,9 +181,10 @@ const exploration=(()=>{
    const w=stage.clientWidth,h=stage.clientHeight;
    const targets=[],small=w<640,half=small?13:19;
    const tallyBottom=hud.offsetTop+hud.offsetHeight+half+4,edge=hud.offsetWidth/2+half;
-   for(const {root,size,t} of items){
+   for(const {root,size,t} of [...items,{root:room.userData.extras[8].node,size:{x:.616,y:.766,z:.078},t:8}]){
+
     const mark=marks.get(t);if(!mark)continue;
-    const project=(u,v,z=0)=>V(size.x*u,size.y*v,size.z*z).applyMatrix4(root.matrixWorld).project(cam);
+    const project=(u,v,z=0)=>V(size.x*u,size.y*(t===8?v-.5:v),size.z*z).applyMatrix4(root.matrixWorld).project(cam);
     const top=project(0,t===7?.83:1),cx=(top.x+1)*w/2;
     let y=(1-top.y)*h/2;
     if(t===1||t===9)for(const u of [-.44,.44])for(const z of [-.4,.4])y=Math.min(y,(1-project(u,.98,z).y)*h/2);
@@ -367,7 +372,7 @@ function makeOutline(){
   mask.setSize(Math.round(w*scale),Math.round(h*scale));
   uniforms.px.value.set(1/w,1/h);
   const old=meshes.map(m=>m.material);
-  for(const m of meshes)m.material=labels.has(m.userData.t)?white:black;
+  for(const m of meshes)m.material=(m.userData.t===8||labels.has(m.userData.t))?white:black;
   const state=hidden.map(m=>m.visible);for(const m of hidden)m.visible=false;
   renderer.setRenderTarget(mask);renderer.render(scene,cam);
   renderer.setRenderTarget(null);
@@ -386,7 +391,7 @@ function returnView(state){
  ({yaw,pitch,zoom,sitting}=state);walk.copy(state.walk);offset.copy(state.offset);rise.hidden=!sitting;refresh()
 }
 function sit(id){
- stride.cancel();
+ stride.cancel();stride.releasePose();
  const before=sitting?.before||snapshot();
  if(mode!=='inside')go('inside');
  if(id===16)for(const k of [200,201,202,206]){const d=room.userData.extras[k];d.token=(d.token||0)+1;positionPart(d,0)}
@@ -655,6 +660,9 @@ function handleHand(e,dx,dy){
   climate.dragCurtain(dx,drag.curtainSign)
  }else if(isSlide(entry)){
   if(!drag.hand){
+   if(entry.type==='reading'&&interior()&&Math.abs(dx)<=Math.abs(dy)){
+    drag.moved=true;drag.pullBook=true;stride.approach(t,null,true);return true
+   }
    if(entry.type==='reading'&&Math.abs(dx)>Math.abs(dy))return false;
    if(sitting?.id===16&&entry.type==='drawer')return false;
    drag.startProgress=entry.progress||0;drag.hand=true;
@@ -738,7 +746,80 @@ const stride=(()=>{
   const door=room.userData.exit;
   return path({x:door.x-1.18,z:door.z})
  }
+ // Approach a free spot on the object's accessible side before the hand appears.
+ let pickup=null,lean=0,returnPose=null;
+ const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const smooth=u=>{u=bound(u,0,1);return u*u*(3-2*u)};
+ function approach(id,pointer,reading=false){
+  const node=items.find(i=>i.t===id)?.root||room.userData.extras[id]?.node;
+  if(!node||departure||dialog.open)return;
+  if(!interior())return reading?slide(room.userData.extras[id],1):lift(id,pointer);
+  if(sitting)stand();
+  if(!interior())go('inside');
+  exitTrail.interrupt();cancel();hide();
+  const p=new T.Box3().setFromObject(node,true).getCenter(V());
+  const book=id===1||id===9, desk=p.x< -4, shelf=!desk&&p.z< -4.5;
+  const range=book?1.94:desk?1.95:1.54;
+  const dir=Math.atan2(walk.x-p.x,walk.z-p.z);
+  const options=[];
+  const distance=flat(walk,p);
+  if(distance>=range*.73&&distance<=range+.12&&(!shelf||Math.cos(dir)>.78))
+   options.push({goal:{x:walk.x,z:walk.z},score:-1});
+  for(let i=0;i<48;i++){
+   const angle=i*Math.PI/24,dx=Math.sin(angle),dz=Math.cos(angle);
+   if(shelf&&dz<.9||desk&&dx<.05)continue;
+   const goal={x:p.x+range*dx,z:p.z+range*dz};
+   if(!onFloor(goal.x,goal.z))continue;
+   const penalty=shelf?5*(1-dz):1-Math.cos(angle-dir);
+   options.push({goal,score:flat(walk,goal)+penalty})
+  }
+  options.sort((a,b)=>a.score-b.score);
+  for(const {goal} of options){
+   const steps=path(goal);
+   if(steps.length&&flat(steps.at(-1),p)<=range+.16){route=steps;break}
+  }
+  if(!route.length)return;
+  last=performance.now();
+  pickup={id,p,reading,held:pointer?drag:null,drop:bound(3.93-p.y-1.06,0,1.38),ready:false};
+  refresh()
+ }
+ function aim(dt){
+  if(!pickup)return;
+  const a=pickup,p=a.p,d=flat(walk,p);
+  const dx=walk.x-p.x,dz=walk.z-p.z;
+  const delta=Math.atan2(Math.sin(Math.atan2(dx,dz)-yaw),Math.cos(Math.atan2(dx,dz)-yaw));
+  const blend=1-Math.exp(-dt*10);
+  const target=a.drop*smooth((3.05-d)/1.05);
+  lean+=(target-lean)*blend;
+  const tilt=Math.atan2(walk.y-lean-p.y,d)-.065;
+  yaw+=bound(delta*blend,-dt*3,dt*3);
+  pitch+=(tilt-pitch)*blend;zoom+=(.82-zoom)*blend;
+  a.ready=!route.length&&Math.abs(lean-target)<.035&&Math.abs(delta)<.045&&Math.abs(pitch-tilt)<.04;
+  refresh()
+ }
+ function collect(){
+  if(!pickup?.ready||grip||dialog.open||departure)return;
+  const {id,held,reading,p}=pickup;
+  pickup=null;bob=0;arrival=0;
+  if(flat(walk,p)>2.12)return;
+  if(reading){slide(room.userData.extras[id],1);return}
+  lift(id,held&&held===drag?held:null)
+ }
+ function releasePose(){returnPose=null;lean=0}
+ function straighten(now){
+  if(pickup||grip||opening||dialog.open)return;
+  if(!returnPose&&lean>.001)returnPose={time:now,height:lean,angle:pitch};
+  if(!returnPose)return;
+  const u=smooth((now-returnPose.time)/440);
+  lean=returnPose.height*(1-u);
+  if(drag||held.size||route.length)returnPose.manual=true;
+  if(!returnPose.manual)pitch=returnPose.angle*(1-u)+.18*u;
+  if(u===1)returnPose=null;
+  refresh()
+ }
+
  function stopPath(){
+  pickup=null;returnPose=null;
   route=[];arrival=0;if(marker)marker.visible=false;refresh()
  }
  function cancel(){
@@ -765,7 +846,7 @@ const stride=(()=>{
   if(held.has(k))return;
   if(!held.size)last=performance.now();
   {
-   route=[];if(marker)marker.visible=false;arrival=0;hide();
+   stopPath();hide();
    const d=keys[k];move(d==='a'?-.11:d==='d'?.11:0,d==='w'?.11:d==='s'?-.11:0);
    held.add(k)
   }
@@ -773,8 +854,9 @@ const stride=(()=>{
  }
  function tick(){
   if(!interior()||sitting||grip||dialog.open)return;
-  if(!held.size&&!route.length&&!arrival&&!bob)return;
-  const now=performance.now(),dt=bound((now-last)*.001,0,.165);last=now;
+  straighten(performance.now());
+  if(!held.size&&!route.length&&!arrival&&!bob&&!pickup)return;
+  const now=performance.now(),dt=bound((now-last)*.001,0,pickup?.29:.165);last=now;
   const x=walk.x,z=walk.z;
   if(held.size){
    const active=new Set([...held].map(k=>keys[k]));
@@ -782,10 +864,12 @@ const stride=(()=>{
    const speed=2.38*dt/Math.max(1,Math.hypot(r,f));move(r*speed,f*speed)
   }else if(route.length){
    const dest=route[0],dx=dest.x-x,dz=dest.z-z,dist=Math.hypot(dx,dz);
-   const k=Math.min(1,2.85*dt/Math.max(.0001,dist));
+   const velocity=pickup?(reduced?7:3.85)*(.37+.63*smooth((flat(walk,pickup.p)-1.65)/1.1)):2.85;
+   const k=Math.min(1,velocity*dt/Math.max(.0001,dist));
    walk.x+=dx*k;walk.z+=dz*k;
-   if(k>=1||dist<.001){walk.x=dest.x;walk.z=dest.z;route.shift();if(!route.length)arrival=now}
+   if(k>=1||dist<.001){walk.x=dest.x;walk.z=dest.z;route.shift();if(!route.length&&!pickup)arrival=now}
   }
+  aim(dt);
   if(arrival&&now-arrival>250){marker.visible=false;arrival=0}
   if(marker?.visible)ringMat.opacity=arrival?Math.max(0,1-(now-arrival)/250):.88;
   const moved=Math.hypot(walk.x-x,walk.z-z);
@@ -835,7 +919,7 @@ const stride=(()=>{
   const v=room.userData.extras[16].node.position;
   if(circles[2][0]!==v.x||circles[2][1]!==v.z){circles[2][0]=v.x;circles[2][1]=v.z;network=null}
  }
- return {exitPath,updateChair,key,keys,click,stopPath,cancel,move,tick,onFloor,path,get bob(){return bob},get walking(){return held.size>0||route.length>0}}
+ return {approach,collect,releasePose,get picking(){return !!pickup},get lean(){return lean},exitPath,updateChair,key,keys,click,stopPath,cancel,move,tick,onFloor,path,get bob(){return bob},get walking(){return !!pickup||held.size>0||route.length>0}}
 })();
 
 // A right hand in the camera layer. Palm and sleeve share a wrist,
@@ -1022,20 +1106,21 @@ function createReach(){
   hand.visible=interior()&&reach>.001;if(!hand.visible)return;
   const span=g.size.clone().multiply(obj.scale);
   const w=stage.clientWidth,h=stage.clientHeight;
-  const size=bound(Math.max(span.x,span.y,span.z)/180,.62,1.49)*Math.min(1,w/330,h/330);
+  const size=bound(Math.max(span.x,span.y,span.z)/186,.84,1.26)*Math.min(1,w/350,h/420)*Math.max(1,h/830);
   const cup=g.prop==='cup';
   const baseX=obj.position.x+Math.min((cup?14:38)*size,span.x*.15);
   const baseY=obj.position.y-span.y*.45+size*(cup?7:g.prop==='fruit'?8:6);
   const extra=1-reach;
   hand.position.set(baseX+extra*(w*.28-baseX),baseY-extra*(h*.5+baseY+148),Math.min(span.z*.33,(cup?31:22)*size)+extra*58);
   hand.scale.setScalar(size*(1+.06*extra));
-  pose(curl,Math.max(145,(hand.position.y+h*.5)/size+80))
+  pose(curl,bound((hand.position.y+h*.5)/size+38,142,420))
  }
  return {render,hide(){hand.visible=false}}
 }
 const reach56=createReach();
 
-function grabItem(id,e){
+function grabItem(id,e){stride.approach(id,e)}
+function lift(id,e){
  stride.cancel();
  if(grip)putAway();
  const item=items.find(o=>o.t===id),extra=room.userData.extras[id];
@@ -1054,8 +1139,10 @@ function grabItem(id,e){
  center.add(node);node.position.set(0,0,0);node.quaternion.identity();node.scale.setScalar(1);
  const bounds=new T.Box3().setFromObject(node,true),s=bounds.getSize(V());node.position.sub(bounds.getCenter(V()));
  const px=Math.min(w*.67,h*.55,440);
- const end=Math.max(Math.min(actual*1.7,px/Math.max(s.x,s.y,s.z)),Math.min(210,px)/Math.max(s.x,s.y,s.z));
- const start=Math.min(actual,end*1.1);
+ const spanMax=Math.max(s.x,s.y,s.z);
+ const minSize=extra?.type==='fruit'?145:210;
+ const end=Math.max(Math.min(actual*1.7,px/spanMax),Math.min(minSize,px)/spanMax);
+ const start=interior()?actual:Math.min(actual,end*1.1);
  const to=new T.Quaternion().setFromEuler(new T.Euler(.18,-.24,-.06,'YXZ'));
  holder.position.set(x,y,0);holder.quaternion.copy(orientation);holder.scale.setScalar(start);
  const g=grip={id,size:s,reach:0,prop:extra?.type,home,node,position,rot,scale,holder,center,x,y,start,end,to,orientation,time:performance.now(),tx:x,ty:y,twist:0,previousHand:0,shadow:item?.foot};
@@ -1069,7 +1156,7 @@ function moveHeld(e,dx,dy){
  const g=grip;if(!g)return;
  const r=canvas.getBoundingClientRect();
  g.tx=bound(e.clientX-r.left-r.width*.5,-r.width*.44,r.width*.44);
- g.ty=bound(r.height*.5-e.clientY+r.top+21,-r.height*.4,r.height*.4);
+ g.ty=bound(r.height*.5-e.clientY+r.top+21,-r.height*.36,r.height*(interior()?.115:.4));
  g.twist+=dx*.005;
  g.lean=bound((g.lean||0)+dy*.0025,-1,1);
  refresh()
@@ -1091,6 +1178,8 @@ function renderHand(){
  const g=grip;if(!g)return;
  const w=stage.clientWidth,h=stage.clientHeight,now=performance.now();
  Object.assign(handCam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});handCam.updateProjectionMatrix();
+ if(g.lastFrame)g.time+=Math.max(0,now-g.lastFrame-150);
+ g.lastFrame=now;
  const age=now-g.time,delay=interior()?165:0;
  const t=bound((age-delay)/(g.auto?405:220),0,1),f=t*t*(3-2*t);
  let curl=bound((age-70)/230,0,1);
@@ -1141,7 +1230,7 @@ function go(to){
  renderer.shadowMap.needsUpdate=true;reset();size()
 }
 function reset(){
- exitTrail.interrupt();stride.cancel();
+ exitTrail.interrupt();stride.cancel();stride.releasePose();
  if(grip)putAway();if(sitting){stand();return}
  zoom=!interior()&&innerWidth<=600?1.19:1;offset.set(0,0,0);walk.set(.022,3.93,7.565);
  [yaw,pitch]=interior()?[.023,.077]:[.078,.381];
@@ -1167,14 +1256,35 @@ threshold.id='threshold';document.body.append(threshold);
 function parentPage(name){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  if(embedded)parent.postMessage('victor:'+name,'*');
- else location.href='index.html#'+(name==='id'?'about':'experience')
+ else location.href='index.html#experience'
 }
 function inspectPass(){
  cancelReading();
  if(departure||dialog.open)return;
  stride.cancel();putAway();hide();exploration.leave();refresh();
  if(!record.paused)disc(false);
- parentPage('id')
+ const host=$('article'),bar=$('.bar'),links=document.createElement('div');
+ dialog.classList.remove('collectionModal');
+ dialog.classList.add('cv89');
+ dialog.setAttribute('aria-label','姜云曦的个人简历');
+ $('.bar b').textContent='个人简历';
+ links.className='cvLinks';
+ links.innerHTML='<button type="button" aria-pressed="false">放大</button><a href="resume.pdf?v=72" target="_blank" rel="noopener">打开 PDF ↗</a><a download="姜云曦简历.pdf" href="resume.pdf?v=72">下载简历 ↓</a>';
+ bar.insertBefore(links,$('#close'));
+ host.innerHTML='<img alt="姜云曦个人简历，原件可通过上方按钮打开或下载" width="1860" height="2630" src="resume89.webp">';
+ const image=host.querySelector('img'),zoomBtn=links.querySelector('button');
+ image.onerror=()=>{image.replaceWith(links.children[1].cloneNode(true));zoomBtn.hidden=true};
+ image.onclick=zoomBtn.onclick=()=>{
+  const x=(host.scrollLeft+host.clientWidth/2)/host.scrollWidth,y=(host.scrollTop+host.clientHeight/2)/host.scrollHeight;
+  const enlarged=host.classList.toggle('enlarged');
+  zoomBtn.textContent=enlarged?'还原':'放大';zoomBtn.setAttribute('aria-pressed',String(enlarged));
+  host.scrollLeft=x*host.scrollWidth-host.clientWidth/2;
+  host.scrollTop=y*host.scrollHeight-host.clientHeight/2
+ };
+ dialog.addEventListener('close',()=>{
+  links.remove();host.classList.remove('enlarged');dialog.classList.remove('cv89')
+ },{once:true});
+ dialog.showModal();host.scrollTop=host.scrollLeft=0;$('#close').focus({preventScroll:true})
 }
 function startExit(){
  cancelReading();
@@ -1182,7 +1292,7 @@ function startExit(){
  if(!renderer)return parentPage('show');
  if(sitting)stand();
  if(!interior())go('inside');
- stride.cancel();putAway();hide();exploration.leave();touches.clear();drag=gesture=null;
+ stride.cancel();stride.releasePose();putAway();hide();exploration.leave();touches.clear();drag=gesture=null;
  if(!record.paused)disc(false);
  const exit=room.userData.exit;
  let path=stride.exitPath();
@@ -1244,7 +1354,7 @@ function draw(){
  if(departure)crossDoor();
  else{
   stride.tick();
-  if(interior()&&stride.walking&&walk.x>6.57&&Math.abs(walk.z-room.userData.exit.z)<.95&&Math.sin(yaw)<-.52)startExit()
+  if(interior()&&!stride.picking&&stride.walking&&walk.x>6.57&&Math.abs(walk.z-room.userData.exit.z)<.95&&Math.sin(yaw)<-.52)startExit()
  }
  exitTrail.draw();
  room.userData.platter.rotation.y=-record.currentTime*3.49;
@@ -1256,7 +1366,7 @@ function draw(){
  }
  if(interior()){
   cam.aspect=a;cam.fov=bound(bound(2*Math.atan(.867/a)*180/Math.PI,45,a<.49?114:110)/zoom,23,117);
-  cam.position.copy(walk);cam.position.y+=stride.bob;
+  cam.position.copy(walk);cam.position.y+=stride.bob-stride.lean;
   if(sitting)cam.position.copy(sitting.eye);cam.lookAt(cam.position.clone().add(V(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch))));
  }else{
   let focus;
@@ -1271,7 +1381,7 @@ function draw(){
   cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(42).add(focus);
   cam.lookAt(focus)
  }
- cam.updateProjectionMatrix();cam.updateMatrixWorld();renderer.render(scene,cam);
+ cam.updateProjectionMatrix();cam.updateMatrixWorld();stride.collect();renderer.render(scene,cam);
  const highlight=!departure&&inRoom()&&showWorks&&!grip&&!stride.walking&&!drag?.moved&&!gesture;
  if(highlight)outline();
  exploration.place(highlight);
@@ -1327,6 +1437,7 @@ function act(t){
  if(t===10)return startExit();
  if(labels.has(t)){if([1,9].includes(t)&&inRoom())grabItem(t);else dialogFor(t);return}
  const e=room.userData.extras[t];
+ if(e?.type==='reading'&&interior()){stride.approach(t,null,true);return}
  if(isSlide(e)){if(sitting?.id===16&&e.type==='drawer')stand();slide(e,e.type==='reading'||!e.on?1:0);return}
  if(effects[e?.type]){playProp(e);return}
  if(canCarry(t)){grabItem(t);return}
@@ -1400,7 +1511,7 @@ canvas.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
- if(handleHand(e,dx,dy))return;
+ if(drag.pullBook||handleHand(e,dx,dy))return;
  if(!drag.moved&&inRoom()&&canCarry(drag.t)&&!drag.orbit&&!drag.pan){
   grabItem(drag.t,e);drag.inspect=true
  }
@@ -1416,6 +1527,7 @@ function stop(e){
  if(gesture){if(touches.size<2)gesture=null;refresh();return}
  if(!drag||drag.id!==e.pointerId)return;
  const d=drag;drag=null;hide();refresh();
+ if((d.inspect||d.pullBook)&&stride.picking&&e.type!=='pointerup')stride.cancel();
  if(d.inspect&&grip){
   if([1,9].includes(d.t)&&e.type==='pointerup'){
    if(interior()&&performance.now()-grip.time<425){grip.auto=true;grip.tx=0;grip.ty=0;refresh()}

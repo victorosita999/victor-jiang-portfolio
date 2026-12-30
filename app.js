@@ -251,8 +251,6 @@ function loop(ts){const dt=clamp((ts-last)/16.67,.1,1.8);last=ts;
 
 const player=mountVictor({button:$('#face'),canvas:$('#gaze'),poster:$('#portrait'),stage:hero,reduce,ping});
 const signOff=mountVictor({button:$('#wave'),canvas:$('#farewell'),poster:$('#wave img'),stage:$('#contact'),reduce,ping});
-const toolkit=[['墨刀','从用户需求梳理到低保真原型，先在页面之间走一遍真实的操作路径。'],['秀米','用秀米和可画为推文编排图文，区分标题层级、阅读节奏和行动入口。'],['剪映','用剪映剪辑视频，配合可灵、即梦制作素材，完成从导读脚本到成片的工作。'],['Py / R','用 Python 和 R 处理数据，借助 Codex 等工具开发网站和小程序。']];
-toolkit.forEach(([k,info],i)=>{let el=document.createElement('button');el.textContent=k;el.onclick=()=>{all('#skills button').forEach(e=>e.classList.toggle('on',e===el));$('#skillText').textContent=info;ping(390+i*86);pop(el)};$('#skills').append(el)});$('#skills button').click();
 const modal=$('#modal'),html=$('#inside');
 function showDialog(tag,content){$('#modalTag').textContent=tag;html.innerHTML=content;modal.setAttribute('aria-label',tag);if(!modal.open)modal.showModal();modal.scrollTop=0;$('#close').focus({preventScroll:true})}
 function showBridge(){
@@ -260,32 +258,24 @@ function showBridge(){
 }
 $('#close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){html.replaceChildren()}};
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
-$('#resume').onclick=()=>showDialog('VICTOR　 /　个人履历',resumeInfo+'<a class="pill black" download="姜云曦简历.pdf" href="resume.pdf?v=72">下载简历 ↓</a>');
 $('#wave').onclick=e=>{burst(e.currentTarget);ping(660);toast('击掌成功！期待与你合作。')};
-$('#copy').onclick=async e=>{const text=$('#email').textContent;let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{let input=document.createElement('textarea');input.value=text;input.style.cssText='position:fixed;top:0;opacity:0';document.body.append(input);input.select();try{ok=document.execCommand('copy')}catch{}input.remove()}
- if(ok){toast('邮箱已复制');burst($('#copy'));ping(710)}else{const range=document.createRange();range.selectNodeContents($('#email'));const s=getSelection();s.removeAllRanges();s.addRange(range);toast('邮箱已选中，请复制') }};
+function enableCopy(selector,button,label){
+ const link=$(selector),control=$(button);
+ control.onclick=async()=>{
+ const text=link.textContent.replace(/\s/g,'');let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{let input=document.createElement('textarea');input.value=text;input.style.cssText='position:fixed;top:0;opacity:0';document.body.append(input);input.select();try{ok=document.execCommand('copy')}catch{}input.remove()}
+ if(ok){toast(label+'已复制');burst(control);ping(710)}else{const range=document.createRange();range.selectNodeContents(link);const s=getSelection();s.removeAllRanges();s.addRange(range);toast(label+'已选中，请复制') }}
+}
+enableCopy('#email','#copy','邮箱');
+enableCopy('#phone','#copyPhone','号码');
 new ResizeObserver(setHero).observe(hero);
 setHero();requestAnimationFrame(loop);
 
-const studyFrame=$('#studyFrame'),identity=$('#identity'),flip=$('#flipCard');
+const studyFrame=$('#studyFrame');
 function syncStudySound(){studyFrame.contentWindow?.postMessage({kind:'victor:sound',enabled:sound},'*')}
 studyFrame.addEventListener('load',syncStudySound);
-function turnCard(reverse){
- $('#cardFront').hidden=reverse;$('#cardBack').hidden=!reverse;
- flip.textContent=reverse?'翻回正面 ↻':'翻到背面，认识我 ↻';
- identity.scrollTop=0;
- if(!reduce)$(reverse?'#cardBack':'#cardFront').animate([
-  {opacity:0,transform:'perspective(850px) rotateY(64deg)'},{opacity:1,transform:'none'}
- ],{duration:310,easing:'ease-out'})
-}
-function showId(){if(identity.open)return;identity.showModal();turnCard(false);flip.focus({preventScroll:true})}
-flip.onclick=()=>turnCard(!$('#cardFront').hidden);
-$('#cardFront').onclick=()=>turnCard(true);
-$('#putBack').onclick=()=>identity.close();
-identity.onclick=e=>{if(e.target!==identity)return;const r=identity.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)identity.close()};
 function route(){
  const key=location.hash.slice(1),inStudy=['works','about'].includes(key),inProjects=['experience','show','contact'].includes(key);
- if(modal.open)modal.close();if(identity.open)identity.close();
+ if(modal.open)modal.close();
  $('#home').hidden=inStudy||inProjects;
  $('#works').hidden=!inStudy;
  $('#experience').hidden=$('#contact').hidden=!inProjects;
@@ -297,12 +287,12 @@ function route(){
  else if(inProjects){target.tabIndex=-1;target.focus({preventScroll:true})}
  else setHero();
  if(!reduce&&key)target.animate([{opacity:.12},{opacity:1}],{duration:360});
- if(key==='about')showId()
+ if(key==='about')location.replace('resume.pdf?v=72')
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('message',e=>{
  if(e.source!==studyFrame.contentWindow||$('#works').hidden)return;
- if(e.data==='victor:id')showId();
+
  if(e.data==='victor:show')location.hash='experience';
  if(e.data==='victor:home')location.hash='home';
 });
@@ -318,7 +308,7 @@ window.addEventListener('scroll',()=>{
  const moving=new Set();
  window.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase();
-  if(!visible()||!moves.has(key)||modal.open||identity.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
+  if(!visible()||!moves.has(key)||modal.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
   e.preventDefault();if(!e.repeat){moving.add(key);sendMove({key,down:true})}
  });
  window.addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(moving.delete(key))sendMove({key,down:false})});
